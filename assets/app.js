@@ -93,11 +93,11 @@
     click: { label: "点击率差", short: "点击", icon: "↗", color: "#7955d9", desc: "展示已经达到目标但点击不足，从主图、价格、评分、标题和竞争环境入手。", formula: "展示达标，且实际点击 < 需要点击量" },
     cvr: { label: "转化率差", short: "转化", icon: "◎", color: "#df4752", desc: "展示与点击达标但广告订单不足，重点检查五点、A+、视频、价格与评论。", formula: "展示、点击达标，且实际广告单 < 需要广告单" },
     c4: { label: "自然流量偏低", short: "自然流量", icon: "⌁", color: "#139a61", desc: "广告漏斗前三步都达标，但总销量仍不足，说明自然排名与权重需要拉升。", formula: "广告展示、点击、订单均达标，且总销量 < 需要月销量" },
-    slow: { label: "滞销品优化", short: "滞销", icon: "◷", color: "#a56b20", desc: "近 30 天无销量的有库存商品，按点击潜力分成低、中、高潜力三级。", formula: "FBA可售>0 且 近30天销量=0" },
+    slow: { label: "滞销品优化", short: "滞销", icon: "◷", color: "#a56b20", desc: "近 30 天无销量的有库存商品，按近 30 天广告展示量分成低、中、高潜力三级。", formula: "FBA可售>0 且 近30天销量=0" },
     slow_midlow: { label: "中低潜力", short: "中低潜", icon: "◐", color: "#a56b20", desc: "集中查看低潜力与中潜力滞销商品，可分别筛选并直接处理。", formula: "低潜力 或 中潜力" },
-    sl_low: { label: "低潜力滞销", short: "低潜", icon: "◷", color: "#9a7b48", desc: "有库存但点击少于 5 次，优先判断是否根本没有被看到。", formula: "销量=0 且 点击<5" },
-    sl_mid: { label: "中潜力滞销", short: "中潜", icon: "◷", color: "#b66b22", desc: "已有少量点击但没有成交，重点看主图、价格、评价与详情页。", formula: "销量=0 且 5≤点击<10" },
-    sl_high: { label: "高潜力滞销", short: "高潜", icon: "◷", color: "#8a4f16", desc: "点击达到 10 次以上仍无成交，是最值得优先抢救的一批。", formula: "销量=0 且 点击≥10" },
+    sl_low: { label: "低潜力滞销", short: "低潜", icon: "◷", color: "#9a7b48", desc: "近 30 天广告展示量低于 700，商品几乎没有获得曝光，优先扩充展示机会。", formula: "销量=0 且 展示<700 且 FBA可售>0" },
+    sl_mid: { label: "中潜力滞销", short: "中潜", icon: "◷", color: "#b66b22", desc: "近 30 天广告展示量为 700–1499，已有曝光但没有成交，重点检查点击和转化承接。", formula: "销量=0 且 700≤展示<1500 且 FBA可售>0" },
+    sl_high: { label: "高潜力滞销", short: "高潜", icon: "◷", color: "#8a4f16", desc: "近 30 天广告展示量达到 1500 以上仍无成交，是最值得优先检查转化的商品。", formula: "销量=0 且 展示≥1500 且 FBA可售>0" },
     ad: { label: "广告无效花费", short: "广告花费", icon: "◌", color: "#b2397c", desc: "广告已经花钱但没有产出，优先否词、降价、调预算或拆分广告活动。", formula: "广告花费>5 且（ACOS>20% 或 广告订单=0）" },
     refund: { label: "高退货率", short: "退货", icon: "↩", color: "#e05e46", desc: "退款量达到 2 次且退款率偏高，优先复核质量、尺寸、描述与包装。", formula: "退款量≥2 且 退款率>15%" },
     score: { label: "低评分优化", short: "低分", icon: "☆", color: "#d48a09", desc: "评分低于 3 分，需要检查差评原因、产品问题和 listing 预期管理。", formula: "0<评分<3" }
@@ -160,7 +160,7 @@
   const DEFAULT_THRESHOLD_VALUES = {
     1: "4", 2: "4", 3: "40", 4: "5", 5: "0.6", 6: "100", 7: "100", 8: "100", 9: "100",
     10: "40", 11: "0.6", 12: "5", 13: "—", 14: "—", 15: "20", 16: "—", 17: "—",
-    18: "5", 19: "5 / 10", 20: "10", 21: "60 / 90 / 180 / 270", 22: "2 / 30", 23: "2 / 15",
+    18: "700", 19: "700 / 1500", 20: "1500", 21: "60 / 90 / 180 / 270", 22: "2 / 30", 23: "2 / 15",
     24: "3", 25: "0", 26: "5"
   };
   const PRODUCT_COLUMN_DEFS = [
@@ -995,9 +995,9 @@
     const toleranceCvr = thresholdNumber(8, 100) / 100;
     const toleranceC4 = thresholdNumber(9, 100) / 100;
     const acosLimit = Math.max(0, thresholdNumber(15, 20) / 100);
-    const slowLowMax = Math.max(0, thresholdNumber(18, 5));
-    const slowMidParts = thresholdParts(19, [5, 10]);
-    const slowHighStart = Math.max(slowLowMax + 0.001, slowMidParts[1]);
+    const slowLowMax = Math.max(0, thresholdNumber(18, 700));
+    const slowMidParts = thresholdParts(19, [700, 1500]);
+    const slowHighStart = Math.max(slowLowMax + 1, slowMidParts[1]);
     const refundSevere = thresholdParts(22, [2, 30]);
     const refundHigh = thresholdParts(23, [2, 15]);
     const scoreLimit = Math.max(0, thresholdNumber(24, 3));
@@ -1034,7 +1034,7 @@
       else if (sales < needMo * toleranceC4) cat = "c4";
     }
     let slowType = "";
-    if (fbaAvail > 0 && sales <= 0) slowType = clk < slowLowMax ? "sl_low" : clk < slowHighStart ? "sl_mid" : "sl_high";
+    if (fbaAvail > 0 && sales <= 0) slowType = imp < slowLowMax ? "sl_low" : imp < slowHighStart ? "sl_mid" : "sl_high";
     let refundFlag = "";
     if (refundQty >= refundSevere[0] && refundRate > refundSevere[1] / 100) refundFlag = "severe";
     else if (refundQty >= refundHigh[0] && refundRate > refundHigh[1] / 100) refundFlag = "high";

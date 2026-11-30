@@ -2,12 +2,15 @@
 
 这是基于原 `运营中台原型.html` 改造的团队网页版最小可用版本。前端使用原生 HTML/CSS/JavaScript，数据、登录和处理记录存储在 Supabase。
 
-当前线上版本：`V14`
+当前线上版本：`V15`
 正式网址：`https://leifarun.github.io/yunying-portal/`
-数据库迁移：`001`–`009`、`011`–`017` 已应用并验证；`010` 待执行
+数据库迁移：`001`–`009`、`011`–`018` 已应用并验证；`010` 待执行
 
 ## 当前发布摘要
 
+- 滞销潜力改为按近 30 天广告展示量分级：低潜力 `<700`、中潜力 `700–1499`、高潜力 `≥1500`
+- 中低潜力继续合并低潜力与中潜力，单独筛选、处理和周任务统计保持原逻辑
+- 阈值第 18–20 项和板块说明同步更新，并新增迁移 `018_slow_potential_impressions.sql`
 - 修复主管/组长等非管理员账号读取约 3.1 万条商品时触发 Supabase `statement timeout` 的问题
 - 商品明细改为按主键游标和 ID 区间并行读取，取消深度 OFFSET，并加入单页超时重试
 - 已执行迁移 `017_products_cursor_indexes.sql`，补充商品批次游标读取索引
@@ -148,7 +151,9 @@
 
 `supabase/migrations/017_products_cursor_indexes.sql`
 
-`001`–`009`、`011`–`017` 已应用到当前项目；`010_clear_action_history_safe_delete.sql` 仍需在 SQL Editor 执行。后续重建时请按文件名顺序执行。
+`supabase/migrations/018_slow_potential_impressions.sql`
+
+`001`–`009`、`011`–`018` 已应用到当前项目；`010_clear_action_history_safe_delete.sql` 仍需在 SQL Editor 执行。后续重建时请按文件名顺序执行。
 
 迁移已经应用到当前项目，并验证了：
 
@@ -321,7 +326,8 @@ yunying-portal/
 │     ├─ 014_team_leader_role.sql
 │     ├─ 015_task_assignment_permissions.sql
 │     ├─ 016_task_assignment_actor.sql
-│     └─ 017_products_cursor_indexes.sql
+│     ├─ 017_products_cursor_indexes.sql
+│     └─ 018_slow_potential_impressions.sql
 ├─ DEPLOY_NEW_DEPARTMENT.md
 ├─ README.md
 ├─ CHANGELOG.md

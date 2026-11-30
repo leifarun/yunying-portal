@@ -2,10 +2,10 @@
 
 最后更新：2026-11-30
 
-当前线上版本：`V14`
+当前线上版本：`V15`
 状态：已发布，GitHub Pages 构建成功
-最近发布：修复大批次商品加载超时
-数据库迁移：`001`–`009`、`011`–`017` 已应用并验证；`010` 待应用
+最近发布：滞销潜力改为按近30天广告展示量分级
+数据库迁移：`001`–`009`、`011`–`018` 已应用并验证；`010` 待应用
 
 ## 一、如果这是新的 Codex 对话
 
@@ -16,7 +16,7 @@
 - 前端源码：`C:\Users\lenovo\Documents\Codex\2026-10-21\n-h\outputs\yunying-portal`
 - GitHub 仓库：`https://github.com/leifarun/yunying-portal`
 - 正式网址：`https://leifarun.github.io/yunying-portal/`
-- 当前静态资源版本：`V14`
+- 当前静态资源版本：`V15`
 - Supabase 项目引用：`ofwvjfshnnajnfkxexno`
 - Supabase URL：`https://ofwvjfshnnajnfkxexno.supabase.co`
 - 前端配置：`assets/config.js`，只允许使用 Publishable Key
@@ -133,7 +133,7 @@
 - 低评分优化
 
 - 任务分配表和完成进度表共用同一套列宽 `colgroup`，表头、输入框、进度格与合计列逐列对齐。
-- 当前静态资源缓存版本为 `V14`。V14 修复非管理员账号读取约 3.1 万条商品时触发 Supabase `statement timeout` 的问题：商品明细改为按主键游标和 ID 区间并行读取，取消深度 OFFSET，每页 500 条并支持超时重试。
+- 当前静态资源缓存版本为 `V15`。滞销潜力改为按近30天广告展示量分级：低潜力 `<700`、中潜力 `700–1499`、高潜力 `≥1500`；中低潜力继续合并低潜力与中潜力。V14 的大批次商品游标读取和超时重试逻辑继续保留。
 
 计数规则：
 
@@ -240,6 +240,7 @@ Edge Function 使用服务端 Service Role，只允许创作者/主管按各自�
 - `supabase/migrations/015_task_assignment_permissions.sql`（已应用；任务分配写入权限按主管/组长/组员分层）
 - `supabase/migrations/016_task_assignment_actor.sql`（已应用；任务分配操作人强制为当前登录账号）
 - `supabase/migrations/017_products_cursor_indexes.sql`（已应用；两个商品批次游标索引已验证存在）
+- `supabase/migrations/018_slow_potential_impressions.sql`（已应用；阈值18–20更新为展示量700/1500）
 
 ## 五、导入与存储策略
 
