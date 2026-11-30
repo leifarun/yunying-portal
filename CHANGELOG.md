@@ -10,6 +10,15 @@
 - 不复制 `README_v1.md`、`PROJECT_STATE_old.md` 等历史副本，历史版本以 Git 提交记录为准
 - 数据库结构变化：必须新增编号迁移文件，不能只改生产数据库
 
+## 2026-11-30（大批次商品加载超时修复，V14）
+
+- 修复非管理员账号读取约 3.1 万条当前批次商品时出现 `canceling statement due to statement timeout`
+- 商品明细分页由 `owner + id` 排序配合深度 `OFFSET`，改为按主键游标和 ID 区间并行读取
+- 每页读取量调整为 500 条，最多 4 个并发任务，单页超时自动重试 3 次
+- 移除商品总数 `count(*)` 前置查询，进度总数改用当前批次的 `row_count`
+- 新增迁移 `017_products_cursor_indexes.sql`，补充 `products (batch_id, id)` 和 `products (batch_id, owner, id)` 索引
+- 静态资源缓存版本更新为 V14
+
 ## 2026-11-25（表头排序保持横向位置，V13）
 
 - 修复商品表点击表头升序/降序后横向滚动位置回到最左侧的问题

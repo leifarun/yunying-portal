@@ -697,33 +697,76 @@
     return rows;
   }
   async function loadProducts(batchId) {
-    const pageSize = 1000;
-    const { count, error: countError } = await sb.from("products")
-      .select("id", { count: "exact", head: true })
-      .eq("batch_id", batchId);
-    if (countError) throw countError;
-    const total = Number(count || 0);
-    if (!total) return [];
-    const starts = [];
-    for (let offset = 0; offset < total; offset += pageSize) starts.push(offset);
+    const pageSize = 500;
+    const workerCount = 4;
+    const retryLimit = 3;
+    const expectedTotal = Number(state.currentBatch?.row_count || 0);
     const rows = [];
-    let cursor = 0;
-    const workers = Array.from({ length: Math.min(6, starts.length) }, async () => {
-      while (cursor < starts.length) {
-        const index = cursor++;
-        const { data, error } = await sb.from("products")
-          .select("*")
+
+    const loadIdBound = async (ascending) => {
+      const { data, error } = await sb.from("products")
+        .select("id")
+        .eq("batch_id", batchId)
+        .order("id", { ascending })
+        .limit(1)
+        .maybeSingle();
+      if (error) throw error;
+      return Number(data?.id || 0);
+    };
+
+    const loadPage = async (afterId, upperId) => {
+      let lastError = null;
+      for (let attempt = 1; attempt <= retryLimit; attempt += 1) {
+        let query = sb.from("products")
+          .select(PRODUCT_SELECT)
           .eq("batch_id", batchId)
-          .order("owner", { ascending: true })
+          .gt("id", afterId)
+          .lt("id", upperId)
           .order("id", { ascending: true })
-          .range(starts[index], starts[index] + pageSize - 1);
-        if (error) throw error;
-        rows.push(...(data || []));
-        setSync("busy", `读取产品 ${fmt(rows.length)} / ${fmt(total)}…`);
+          .limit(pageSize);
+        const { data, error } = await query;
+        if (!error) return data || [];
+        lastError = error;
+        if (!isStatementTimeoutError(error) || attempt === retryLimit) throw error;
+        console.warn(`读取产品超时，第 ${attempt} 次重试`, error);
+        await new Promise((resolve) => setTimeout(resolve, 300 * attempt));
       }
-    });
-    await Promise.all(workers);
+      throw lastError;
+    };
+
+    const [minId, maxId] = await Promise.all([loadIdBound(true), loadIdBound(false)]);
+    if (!minId || !maxId) return [];
+
+    const span = maxId - minId + 1;
+    const workers = Math.max(1, Math.min(workerCount, span));
+    const loadRange = async (lowerId, upperId) => {
+      let cursor = lowerId - 1;
+      while (cursor < upperId - 1) {
+        const page = await loadPage(cursor, upperId);
+        if (!page.length) break;
+        rows.push(...page);
+        cursor = Number(page[page.length - 1].id);
+        const progress = expectedTotal
+          ? `${fmt(rows.length)} / ${fmt(expectedTotal)}`
+          : fmt(rows.length);
+        setSync("busy", `读取产品 ${progress}…`);
+        if (page.length < pageSize) break;
+      }
+    };
+
+    await Promise.all(Array.from({ length: workers }, (_, index) => {
+      const lowerId = minId + Math.floor(span * index / workers);
+      const upperId = index === workers - 1
+        ? maxId + 1
+        : minId + Math.floor(span * (index + 1) / workers);
+      return loadRange(lowerId, upperId);
+    }));
+    rows.sort((a, b) => Number(a.id) - Number(b.id));
     return rows.map(normalizeProduct);
+  }
+
+  function isStatementTimeoutError(error) {
+    return /statement timeout|canceling statement due to statement timeout|57014/i.test(errorMessage(error));
   }
 
   function renderChrome() {
