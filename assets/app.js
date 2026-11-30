@@ -137,8 +137,7 @@
     { key: "click", label: "点击率差", boards: ["click"] },
     { key: "cvr", label: "转化率差", boards: ["cvr"] },
     { key: "c4", label: "自然流量偏低", boards: ["c4"] },
-    { key: "sl_low", label: "低潜力", boards: ["sl_low"] },
-    { key: "sl_mid", label: "中潜力", boards: ["sl_mid"] },
+    { key: "slow_midlow", label: "中低潜力", boards: ["slow_midlow", "sl_low", "sl_mid"] },
     { key: "slow_high", label: "高潜力", boards: ["sl_high"] },
     { key: "ad", label: "广告无效花费", boards: ["ad"] },
     { key: "refund", label: "高退货率", boards: ["refund"] },
@@ -967,6 +966,13 @@
   function thresholdDisplayValue(row) {
     const value = row?.value;
     return value === null || value === undefined || String(value).trim() === "" ? "—" : String(value);
+  }
+
+  function taskAssignmentTarget(assignments, owner, taskKey) {
+    const keys = taskKey === "slow_midlow" ? ["slow_midlow", "sl_low", "sl_mid"] : [taskKey];
+    return assignments
+      .filter((item) => item.owner === owner && keys.includes(item.board_key))
+      .reduce((sum, item) => sum + Number(item.target_count || 0), 0);
   }
 
   function boardFormula(boardKey, fallback = "") {
@@ -2065,7 +2071,7 @@ ${action.note || ""}
     const owners = weeklyOwnerList(batch, actions);
     return owners.map((owner) => {
       const tasks = TASK_BOARDS.map((task) => {
-        const target = Number(assignments.find((item) => item.owner === owner && item.board_key === task.key)?.target_count || 0);
+        const target = taskAssignmentTarget(assignments, owner, task.key);
         const completed = taskCompletedProducts(owner, task, actions).size;
         return { ...task, target, completed: target > 0 ? Math.min(completed, target) : 0, rawCompleted: completed, rate: target > 0 ? clamp(completed / target * 100, 0, 100) : 0 };
       });
@@ -2092,10 +2098,10 @@ ${action.note || ""}
     const canEditTask = (owner) => canEditTaskOwner(state.profile, owner, state.profiles);
     const editableOwners = new Set(report.map((person) => person.owner).filter((owner) => canEditTask(owner)));
     const canSaveTasks = editableOwners.size > 0;
-    const assignmentValue = (owner, key) => Number(assignments.find((item) => item.owner === owner && item.board_key === key)?.target_count || 0);
+    const assignmentValue = (owner, key) => taskAssignmentTarget(assignments, owner, key);
     const ownerTotal = (owner) => TASK_BOARDS.reduce((sum, task) => sum + assignmentValue(owner, task.key), 0);
     const taskColgroup = `<colgroup><col class="task-member-col">${TASK_BOARDS.map(() => `<col class="task-board-col">`).join("")}<col class="task-summary-col"></colgroup>`;
-    $("#content").innerHTML = `<div class="page-head"><div><h1>每周处理进度</h1><p>主管/组长按组员和板块分配任务，组员可维护自己的任务；全员可协助处理，完成数归属商品负责人。</p></div><div class="page-actions week-selector"><select id="weekBatchSelect">${state.batches.map((item) => `<option value="${item.id}" ${Number(item.id) === Number(batch.id) ? "selected" : ""}>第${item.week_no}周 · ${formatDate(item.week_start)}–${formatDate(item.week_end)}</option>`).join("")}</select><button class="btn" data-action="export-weekly">导出周报</button></div></div><div class="hint"><strong>计数规则</strong><span>任务完成数按提交处理时选择的优化板块计算；低潜力、中潜力、高潜力分别统计，同一板块重复提交仍只算 1 个商品；同一商品如在不同板块分别提交处理，各板块分别计 1。任何组员协助处理，完成数都计入商品负责人。</span></div><div class="week-summary-grid"><div class="week-card"><span>本周分配任务</span><strong>${fmt(assignedTotal)}</strong><small>按各板块任务数合计</small></div><div class="week-card"><span>已完成数量</span><strong>${fmt(completedTotal)}</strong><small>按商品去重后合计</small></div><div class="week-card"><span>整体完成率</span><strong>${overallRate.toFixed(1)}%</strong><small>已完成 ÷ 已分配</small></div><div class="week-card"><span>本周处理动作</span><strong>${fmt(actions.length)}</strong><small>已提交的处理记录</small></div></div><section class="card weekly-assignment-card"><div class="card-head"><div><h2>分配任务</h2><p>${weekText(batch)} · ${isAdmin ? "输入每人每个板块要完成的数量，点击右侧保存" : canSaveTasks ? "你只能编辑权限范围内的人员任务（高亮单元格），修改后点击右侧保存" : "可查看全团队任务，并可协助处理任何负责人的商品"}</p></div><div style="display:flex;align-items:center;gap:8px">${canSaveTasks ? `<button class="btn btn-sm btn-primary" data-action="save-assignments">保存任务分配</button>` : ""}<span class="pill pill-blue">${isAdmin ? "可编辑" : canSaveTasks ? "部分可编辑" : "只读"}</span></div></div><div class="card-body table-scroll"><table class="data-table task-table">${taskColgroup}<thead><tr><th>组员</th>${TASK_BOARDS.map((task) => `<th class="num">${escapeHtml(task.label)}</th>`).join("")}<th class="num">任务合计</th></tr></thead><tbody>${report.map((person) => `<tr><td><b>${escapeHtml(person.owner)}</b></td>${TASK_BOARDS.map((task) => `<td class="num${canEditTask(person.owner) ? " task-editable-cell" : ""}">${canEditTask(person.owner) ? `<input class="task-input" type="number" min="0" step="1" data-task-owner="${attr(person.owner)}" data-task-board="${task.key}" value="${assignmentValue(person.owner, task.key)}">` : `<b>${fmt(assignmentValue(person.owner, task.key))}</b>`}</td>`).join("")}<td class="num"><b>${fmt(ownerTotal(person.owner))}</b></td></tr>`).join("")}<tr class="total-row"><td>板块合计</td>${TASK_BOARDS.map((task) => `<td class="num">${fmt(report.reduce((sum, person) => sum + assignmentValue(person.owner, task.key), 0))}</td>`).join("")}<td class="num"><b>${fmt(assignedTotal)}</b></td></tr></tbody></table></div></section><section class="card weekly-progress-card"><div class="card-head"><div><h2>任务完成进度</h2><p>每格显示“已完成 / 已分配”，按提交处理时选择的优化板块计数</p></div><span class="pill pill-green">${report.length} 名组员</span></div><div class="card-body table-scroll"><table class="data-table task-progress-table">${taskColgroup}<thead><tr><th>组员</th>${TASK_BOARDS.map((task) => `<th class="num">${escapeHtml(task.label)}</th>`).join("")}<th class="num">整体进度</th></tr></thead><tbody>${report.map((person) => `<tr><td><div class="team-person"><span class="mini-avatar">${escapeHtml(firstChar(person.owner))}</span><div><b>${escapeHtml(person.owner)}</b><small>${person.completed} / ${person.target}</small></div></div></td>${person.tasks.map((task) => `<td class="num"><div class="task-progress-cell ${task.target === 0 ? "empty" : task.completed >= task.target ? "done" : task.completed > 0 ? "doing" : ""}"><b>${task.completed} / ${task.target}</b><span>${task.target ? task.rate.toFixed(0) + "%" : "未分配"}</span></div></td>`).join("")}<td class="num"><div class="task-total-progress"><b>${person.rate.toFixed(1)}%</b><span>${person.completed} / ${person.target}</span><div class="progress"><i style="width:${person.rate}%;background:${person.rate >= 100 ? "var(--green)" : person.rate >= 50 ? "var(--blue)" : "var(--orange)"}"></i></div></div></td></tr>`).join("") || `<tr><td colspan="${TASK_BOARDS.length + 2}"><div class="empty"><b>暂无可分配组员</b><span>请先建立组员账号或导入带负责人的数据</span></div></td></tr>`}</tbody></table></div></section>`;
+    $("#content").innerHTML = `<div class="page-head"><div><h1>每周处理进度</h1><p>主管/组长按组员和板块分配任务，组员可维护自己的任务；全员可协助处理，完成数归属商品负责人。</p></div><div class="page-actions week-selector"><select id="weekBatchSelect">${state.batches.map((item) => `<option value="${item.id}" ${Number(item.id) === Number(batch.id) ? "selected" : ""}>第${item.week_no}周 · ${formatDate(item.week_start)}–${formatDate(item.week_end)}</option>`).join("")}</select><button class="btn" data-action="export-weekly">导出周报</button></div></div><div class="hint"><strong>计数规则</strong><span>中低潜力按低潜力或中潜力处理商品合并计算，同一商品只算 1 个；其他完成数按提交处理时选择的优化板块计算；同一商品如在不同板块分别提交处理，各板块分别计 1；同一板块重复提交仍只算 1 个商品。任何组员协助处理，完成数都计入商品负责人。</span></div><div class="week-summary-grid"><div class="week-card"><span>本周分配任务</span><strong>${fmt(assignedTotal)}</strong><small>按各板块任务数合计</small></div><div class="week-card"><span>已完成数量</span><strong>${fmt(completedTotal)}</strong><small>按商品去重后合计</small></div><div class="week-card"><span>整体完成率</span><strong>${overallRate.toFixed(1)}%</strong><small>已完成 ÷ 已分配</small></div><div class="week-card"><span>本周处理动作</span><strong>${fmt(actions.length)}</strong><small>已提交的处理记录</small></div></div><section class="card weekly-assignment-card"><div class="card-head"><div><h2>分配任务</h2><p>${weekText(batch)} · ${isAdmin ? "输入每人每个板块要完成的数量，点击右侧保存" : canSaveTasks ? "你只能编辑权限范围内的人员任务（高亮单元格），修改后点击右侧保存" : "可查看全团队任务，并可协助处理任何负责人的商品"}</p></div><div style="display:flex;align-items:center;gap:8px">${canSaveTasks ? `<button class="btn btn-sm btn-primary" data-action="save-assignments">保存任务分配</button>` : ""}<span class="pill pill-blue">${isAdmin ? "可编辑" : canSaveTasks ? "部分可编辑" : "只读"}</span></div></div><div class="card-body table-scroll"><table class="data-table task-table">${taskColgroup}<thead><tr><th>组员</th>${TASK_BOARDS.map((task) => `<th class="num">${escapeHtml(task.label)}</th>`).join("")}<th class="num">任务合计</th></tr></thead><tbody>${report.map((person) => `<tr><td><b>${escapeHtml(person.owner)}</b></td>${TASK_BOARDS.map((task) => `<td class="num${canEditTask(person.owner) ? " task-editable-cell" : ""}">${canEditTask(person.owner) ? `<input class="task-input" type="number" min="0" step="1" data-task-owner="${attr(person.owner)}" data-task-board="${task.key}" value="${assignmentValue(person.owner, task.key)}">` : `<b>${fmt(assignmentValue(person.owner, task.key))}</b>`}</td>`).join("")}<td class="num"><b>${fmt(ownerTotal(person.owner))}</b></td></tr>`).join("")}<tr class="total-row"><td>板块合计</td>${TASK_BOARDS.map((task) => `<td class="num">${fmt(report.reduce((sum, person) => sum + assignmentValue(person.owner, task.key), 0))}</td>`).join("")}<td class="num"><b>${fmt(assignedTotal)}</b></td></tr></tbody></table></div></section><section class="card weekly-progress-card"><div class="card-head"><div><h2>任务完成进度</h2><p>每格显示“已完成 / 已分配”，按提交处理时选择的优化板块计数</p></div><span class="pill pill-green">${report.length} 名组员</span></div><div class="card-body table-scroll"><table class="data-table task-progress-table">${taskColgroup}<thead><tr><th>组员</th>${TASK_BOARDS.map((task) => `<th class="num">${escapeHtml(task.label)}</th>`).join("")}<th class="num">整体进度</th></tr></thead><tbody>${report.map((person) => `<tr><td><div class="team-person"><span class="mini-avatar">${escapeHtml(firstChar(person.owner))}</span><div><b>${escapeHtml(person.owner)}</b><small>${person.completed} / ${person.target}</small></div></div></td>${person.tasks.map((task) => `<td class="num"><div class="task-progress-cell ${task.target === 0 ? "empty" : task.completed >= task.target ? "done" : task.completed > 0 ? "doing" : ""}"><b>${task.completed} / ${task.target}</b><span>${task.target ? task.rate.toFixed(0) + "%" : "未分配"}</span></div></td>`).join("")}<td class="num"><div class="task-total-progress"><b>${person.rate.toFixed(1)}%</b><span>${person.completed} / ${person.target}</span><div class="progress"><i style="width:${person.rate}%;background:${person.rate >= 100 ? "var(--green)" : person.rate >= 50 ? "var(--blue)" : "var(--orange)"}"></i></div></div></td></tr>`).join("") || `<tr><td colspan="${TASK_BOARDS.length + 2}"><div class="empty"><b>暂无可分配组员</b><span>请先建立组员账号或导入带负责人的数据</span></div></td></tr>`}</tbody></table></div></section>`;
   }
 
   async function saveWeeklyAssignments() {
@@ -2113,6 +2119,22 @@ ${action.note || ""}
       assigned_by: state.profile.id,
       updated_at: new Date().toISOString()
     })).filter((row) => canEditTaskOwner(state.profile, row.owner, state.profiles));
+    const editableOwners = [...new Set(rows.map((row) => row.owner))];
+    editableOwners.forEach((owner) => {
+      ["sl_low", "sl_mid"].forEach((boardKey) => {
+        rows.push({
+          batch_id: batch.id,
+          week_no: batch.week_no,
+          week_start: batch.week_start,
+          week_end: batch.week_end,
+          owner,
+          board_key: boardKey,
+          target_count: 0,
+          assigned_by: state.profile.id,
+          updated_at: new Date().toISOString()
+        });
+      });
+    });
     if (!rows.length) { toast("没有可编辑的任务分配", "error"); return; }
     if (state.demo) {
       const existing = state.weeklyAssignments.filter((item) => !(Number(item.batch_id) === Number(batch.id) && rows.some((row) => row.owner === item.owner && row.board_key === item.board_key)));
