@@ -2,10 +2,9 @@
 
 最后更新：2026-11-30
 
-当前线上版本：`V13`
-本地版本：`V14`（已提交，待推送）
-状态：修复已完成并验证；GitHub 推送因本机代理不可用而暂未发布
-最近修复：大批次商品加载超时
+当前线上版本：`V14`
+状态：已发布，GitHub Pages 构建成功
+最近发布：修复大批次商品加载超时
 数据库迁移：`001`–`009`、`011`–`016` 已应用并验证；`010`、`017` 待应用（017 为商品批次读取索引）
 
 ## 一、如果这是新的 Codex 对话
@@ -17,8 +16,7 @@
 - 前端源码：`C:\Users\lenovo\Documents\Codex\2026-10-21\n-h\outputs\yunying-portal`
 - GitHub 仓库：`https://github.com/leifarun/yunying-portal`
 - 正式网址：`https://leifarun.github.io/yunying-portal/`
-- 当前线上静态资源版本：`V13`
-- 本地待发布静态资源版本：`V14`
+- 当前静态资源版本：`V14`
 - Supabase 项目引用：`ofwvjfshnnajnfkxexno`
 - Supabase URL：`https://ofwvjfshnnajnfkxexno.supabase.co`
 - 前端配置：`assets/config.js`，只允许使用 Publishable Key
