@@ -5,7 +5,7 @@
 当前线上版本：`V14`
 状态：已发布，GitHub Pages 构建成功
 最近发布：修复大批次商品加载超时
-数据库迁移：`001`–`009`、`011`–`016` 已应用并验证；`010`、`017` 待应用（017 为商品批次读取索引）
+数据库迁移：`001`–`009`、`011`–`017` 已应用并验证；`010` 待应用
 
 ## 一、如果这是新的 Codex 对话
 
@@ -239,7 +239,7 @@ Edge Function 使用服务端 Service Role，只允许创作者/主管按各自�
 - `supabase/migrations/014_team_leader_role.sql`（待应用；新增组长职位、主管维护组长策略，并将王丹/胡昕怡设为组长）
 - `supabase/migrations/015_task_assignment_permissions.sql`（已应用；任务分配写入权限按主管/组长/组员分层）
 - `supabase/migrations/016_task_assignment_actor.sql`（已应用；任务分配操作人强制为当前登录账号）
-- `supabase/migrations/017_products_cursor_indexes.sql`（待应用；补充商品批次游标读取索引）
+- `supabase/migrations/017_products_cursor_indexes.sql`（已应用；两个商品批次游标索引已验证存在）
 
 ## 五、导入与存储策略
 

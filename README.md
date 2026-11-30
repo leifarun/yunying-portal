@@ -4,13 +4,13 @@
 
 当前线上版本：`V14`
 正式网址：`https://leifarun.github.io/yunying-portal/`
-数据库迁移：`001`–`009`、`011`–`016` 已应用并验证；`010`、`017` 待执行
+数据库迁移：`001`–`009`、`011`–`017` 已应用并验证；`010` 待执行
 
 ## 当前发布摘要
 
 - 修复主管/组长等非管理员账号读取约 3.1 万条商品时触发 Supabase `statement timeout` 的问题
 - 商品明细改为按主键游标和 ID 区间并行读取，取消深度 OFFSET，并加入单页超时重试
-- 新增迁移 `017_products_cursor_indexes.sql`，建议在 Supabase SQL Editor 执行以进一步加快批次读取
+- 已执行迁移 `017_products_cursor_indexes.sql`，补充商品批次游标读取索引
 - 总数据看板“查看范围”改为固定名单：所有人（全部部门）、主管（对应整个部门，如雷发润）、组员（个人数据）；列表由账号资料动态生成
 - 05 全指标历史对比表修复左右滚动时“周期 / 人名”表头未锁定的问题，横向滚动时周期、人名列始终置顶可见
 - 查看范围新增小组：3.1组、3.2组；部门与小组查看范围内继续展示团队指标对比
@@ -148,7 +148,7 @@
 
 `supabase/migrations/017_products_cursor_indexes.sql`
 
-`001`–`009`、`011`–`016` 已应用到当前项目；`010_clear_action_history_safe_delete.sql` 和 `017_products_cursor_indexes.sql` 仍需在 SQL Editor 执行。后续重建时请按文件名顺序执行。
+`001`–`009`、`011`–`017` 已应用到当前项目；`010_clear_action_history_safe_delete.sql` 仍需在 SQL Editor 执行。后续重建时请按文件名顺序执行。
 
 迁移已经应用到当前项目，并验证了：
 

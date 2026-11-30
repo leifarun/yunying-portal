@@ -16,7 +16,7 @@
 - 商品明细分页由 `owner + id` 排序配合深度 `OFFSET`，改为按主键游标和 ID 区间并行读取
 - 每页读取量调整为 500 条，最多 4 个并发任务，单页超时自动重试 3 次
 - 移除商品总数 `count(*)` 前置查询，进度总数改用当前批次的 `row_count`
-- 新增迁移 `017_products_cursor_indexes.sql`，补充 `products (batch_id, id)` 和 `products (batch_id, owner, id)` 索引
+- 新增并执行迁移 `017_products_cursor_indexes.sql`，`products (batch_id, id)` 和 `products (batch_id, owner, id)` 两个索引已验证存在
 - 静态资源缓存版本更新为 V14
 
 ## 2026-11-25（表头排序保持横向位置，V13）
