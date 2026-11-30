@@ -117,6 +117,7 @@ Publishable Key: sb_publishable_____________________
 16. `supabase/migrations/016_task_assignment_actor.sql`
 17. `supabase/migrations/017_products_cursor_indexes.sql`
 18. `supabase/migrations/018_slow_potential_impressions.sql`
+19. `supabase/migrations/019_invalid_ad_spend_default.sql`
 
 注意：
 
@@ -505,7 +506,7 @@ Excel 负责人：王丹
 请按照手册：
 1. Fork 你自己的 GitHub 仓库
 2. 创建自己的 Supabase 项目
-3. 按顺序执行 001–018 迁移
+3. 按顺序执行 001–019 迁移
 4. 部署 admin-users Edge Function
 5. 修改 assets/config.js
 6. 部署 GitHub Pages

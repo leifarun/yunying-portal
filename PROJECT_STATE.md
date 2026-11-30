@@ -2,10 +2,10 @@
 
 最后更新：2026-11-30
 
-当前线上版本：`V15`
+当前线上版本：`V16`
 状态：已发布，GitHub Pages 构建成功
-最近发布：滞销潜力改为按近30天广告展示量分级
-数据库迁移：`001`–`009`、`011`–`018` 已应用并验证；`010` 待应用
+最近发布：广告无效花费公式联动阈值
+数据库迁移：`001`–`009`、`011`–`019` 已应用并验证；`010` 待应用
 
 ## 一、如果这是新的 Codex 对话
 
@@ -16,7 +16,7 @@
 - 前端源码：`C:\Users\lenovo\Documents\Codex\2026-10-21\n-h\outputs\yunying-portal`
 - GitHub 仓库：`https://github.com/leifarun/yunying-portal`
 - 正式网址：`https://leifarun.github.io/yunying-portal/`
-- 当前静态资源版本：`V15`
+- 当前静态资源版本：`V16`
 - Supabase 项目引用：`ofwvjfshnnajnfkxexno`
 - Supabase URL：`https://ofwvjfshnnajnfkxexno.supabase.co`
 - 前端配置：`assets/config.js`，只允许使用 Publishable Key
@@ -133,7 +133,7 @@
 - 低评分优化
 
 - 任务分配表和完成进度表共用同一套列宽 `colgroup`，表头、输入框、进度格与合计列逐列对齐。
-- 当前静态资源缓存版本为 `V15`。滞销潜力改为按近30天广告展示量分级：低潜力 `<700`、中潜力 `700–1499`、高潜力 `≥1500`；中低潜力继续合并低潜力与中潜力。V14 的大批次商品游标读取和超时重试逻辑继续保留。
+- 当前静态资源缓存版本为 `V16`。“广告无效花费”页面实时读取阈值第26项广告花费和第15项 ACOS，默认规则为 `广告花费>10 且（ACOS>20% 或 广告订单=0）`。V15 的滞销潜力展示量分级和 V14 的大批次商品游标读取继续保留。
 
 计数规则：
 
@@ -241,6 +241,7 @@ Edge Function 使用服务端 Service Role，只允许创作者/主管按各自�
 - `supabase/migrations/016_task_assignment_actor.sql`（已应用；任务分配操作人强制为当前登录账号）
 - `supabase/migrations/017_products_cursor_indexes.sql`（已应用；两个商品批次游标索引已验证存在）
 - `supabase/migrations/018_slow_potential_impressions.sql`（已应用；阈值18–20更新为展示量700/1500）
+- `supabase/migrations/019_invalid_ad_spend_default.sql`（已应用；第26项广告花费默认值更新为10）
 
 ## 五、导入与存储策略
 

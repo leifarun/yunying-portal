@@ -98,7 +98,7 @@
     sl_low: { label: "低潜力滞销", short: "低潜", icon: "◷", color: "#9a7b48", desc: "近 30 天广告展示量低于 700，商品几乎没有获得曝光，优先扩充展示机会。", formula: "销量=0 且 展示<700 且 FBA可售>0" },
     sl_mid: { label: "中潜力滞销", short: "中潜", icon: "◷", color: "#b66b22", desc: "近 30 天广告展示量为 700–1499，已有曝光但没有成交，重点检查点击和转化承接。", formula: "销量=0 且 700≤展示<1500 且 FBA可售>0" },
     sl_high: { label: "高潜力滞销", short: "高潜", icon: "◷", color: "#8a4f16", desc: "近 30 天广告展示量达到 1500 以上仍无成交，是最值得优先检查转化的商品。", formula: "销量=0 且 展示≥1500 且 FBA可售>0" },
-    ad: { label: "广告无效花费", short: "广告花费", icon: "◌", color: "#b2397c", desc: "广告已经花钱但没有产出，优先否词、降价、调预算或拆分广告活动。", formula: "广告花费>5 且（ACOS>20% 或 广告订单=0）" },
+    ad: { label: "广告无效花费", short: "广告花费", icon: "◌", color: "#b2397c", desc: "广告已经花钱但没有产出，优先否词、降价、调预算或拆分广告活动。", formula: "广告花费>10 且（ACOS>20% 或 广告订单=0）" },
     refund: { label: "高退货率", short: "退货", icon: "↩", color: "#e05e46", desc: "退款量达到 2 次且退款率偏高，优先复核质量、尺寸、描述与包装。", formula: "退款量≥2 且 退款率>15%" },
     score: { label: "低评分优化", short: "低分", icon: "☆", color: "#d48a09", desc: "评分低于 3 分，需要检查差评原因、产品问题和 listing 预期管理。", formula: "0<评分<3" }
   };
@@ -161,7 +161,7 @@
     1: "4", 2: "4", 3: "40", 4: "5", 5: "0.6", 6: "100", 7: "100", 8: "100", 9: "100",
     10: "40", 11: "0.6", 12: "5", 13: "—", 14: "—", 15: "20", 16: "—", 17: "—",
     18: "700", 19: "700 / 1500", 20: "1500", 21: "60 / 90 / 180 / 270", 22: "2 / 30", 23: "2 / 15",
-    24: "3", 25: "0", 26: "5"
+    24: "3", 25: "0", 26: "10"
   };
   const PRODUCT_COLUMN_DEFS = [
     { key: "asin", label: "ASIN", width: 110 }, { key: "msku", label: "MSKU", width: 160 }, { key: "fnsku", label: "FNSKU", width: 120 },
@@ -970,6 +970,15 @@
     return value === null || value === undefined || String(value).trim() === "" ? "—" : String(value);
   }
 
+  function boardFormula(boardKey, fallback = "") {
+    if (boardKey === "ad") {
+      const minSpend = thresholdNumber(26, 10);
+      const acosLimit = thresholdNumber(15, 20);
+      return `广告花费>${fmt(minSpend, 2)} 且（ACOS>${fmt(acosLimit, 2)}% 或 广告订单=0）`;
+    }
+    return fallback;
+  }
+
   function recomputeAllProducts() {
     state.products = state.products.map((product) => normalizeProduct({ ...product, issue_keys: [] }));
   }
@@ -1001,7 +1010,7 @@
     const refundSevere = thresholdParts(22, [2, 30]);
     const refundHigh = thresholdParts(23, [2, 15]);
     const scoreLimit = Math.max(0, thresholdNumber(24, 3));
-    const adSpendMin = Math.max(0, thresholdNumber(26, 5));
+    const adSpendMin = Math.max(0, thresholdNumber(26, 10));
     const kxb = sales > 0 ? fbaAvail / sales : (fbaAvail > 0 ? 999 : 0);
     const needMo = fbaAvail > 0 ? Math.max(1, Math.ceil(fbaAvail / kxbLimit)) : 0;
     const needOrders = Math.round(needMo * adOrderRatio * 100) / 100;
@@ -1297,7 +1306,7 @@
       if (boardKey === "slow_midlow") return ["slow_midlow", "sl_low", "sl_mid"].includes(a.board);
       return a.board === boardKey;
     }).length;
-    $("#content").innerHTML = `<div class="page-head"><div><h1>${escapeHtml(meta.label)}</h1><p>${escapeHtml(meta.desc)}</p></div><div class="page-actions"><span class="pill pill-gray">当前批次 ${state.currentBatch ? `第 ${state.currentBatch.week_no} 周` : "未导入"}</span></div></div><div class="hint"><strong>判定规则</strong><span>${escapeHtml(meta.formula)}</span></div><div class="kpi-grid list-kpi-grid"><div class="kpi"><div class="kpi-label">当前筛选商品</div><div class="kpi-value">${fmt(rows.length)}</div><div class="kpi-sub">来自 ${fmt(productsForBoard(boardKey).length)} 款板块商品</div></div><div class="kpi green"><div class="kpi-label">有库存商品</div><div class="kpi-value">${fmt(stockCount)}</div><div class="kpi-sub">货值 ¥${fmt(stockValue)}</div></div><div class="kpi purple"><div class="kpi-label">本批次处理动作</div><div class="kpi-value">${fmt(actionCount)}</div><div class="kpi-sub">处理记录永久保留</div></div></div>${boardFilterBar(boardKey, rows)}${productTable(pageRows, boardKey)}<div class="table-footer"><span>共 ${fmt(rows.length)} 条 · 第 ${state.page} / ${totalPages} 页${currentFilters().batchVals.length ? ` · 批量搜索 ${currentFilters().batchVals.length} 个 ${escapeHtml(currentFilters().batchField)}` : ""}</span><div class="pagination"><button data-action="prev-page" ${state.page <= 1 ? "disabled" : ""}>上一页</button><button data-action="next-page" ${state.page >= totalPages ? "disabled" : ""}>下一页</button></div></div>`;
+    $("#content").innerHTML = `<div class="page-head"><div><h1>${escapeHtml(meta.label)}</h1><p>${escapeHtml(meta.desc)}</p></div><div class="page-actions"><span class="pill pill-gray">当前批次 ${state.currentBatch ? `第 ${state.currentBatch.week_no} 周` : "未导入"}</span></div></div><div class="hint"><strong>判定规则</strong><span>${escapeHtml(boardFormula(boardKey, meta.formula))}</span></div><div class="kpi-grid list-kpi-grid"><div class="kpi"><div class="kpi-label">当前筛选商品</div><div class="kpi-value">${fmt(rows.length)}</div><div class="kpi-sub">来自 ${fmt(productsForBoard(boardKey).length)} 款板块商品</div></div><div class="kpi green"><div class="kpi-label">有库存商品</div><div class="kpi-value">${fmt(stockCount)}</div><div class="kpi-sub">货值 ¥${fmt(stockValue)}</div></div><div class="kpi purple"><div class="kpi-label">本批次处理动作</div><div class="kpi-value">${fmt(actionCount)}</div><div class="kpi-sub">处理记录永久保留</div></div></div>${boardFilterBar(boardKey, rows)}${productTable(pageRows, boardKey)}<div class="table-footer"><span>共 ${fmt(rows.length)} 条 · 第 ${state.page} / ${totalPages} 页${currentFilters().batchVals.length ? ` · 批量搜索 ${currentFilters().batchVals.length} 个 ${escapeHtml(currentFilters().batchField)}` : ""}</span><div class="pagination"><button data-action="prev-page" ${state.page <= 1 ? "disabled" : ""}>上一页</button><button data-action="next-page" ${state.page >= totalPages ? "disabled" : ""}>下一页</button></div></div>`;
   }
 
   function productCell(product, column, boardKey, frozenClass = "", frozenStyle = "") {
