@@ -92,14 +92,14 @@
     show: { label: "展示量差", short: "曝光", icon: "◉", color: "#2f6fed", desc: "有库存且库销比偏高，但广告展示不足，优先排查预算、竞价、投放词与曝光池。", formula: "库销比 > 4 个月，且实际展示 < 需要展示量" },
     needad: { label: "需开广告", short: "开广告", icon: "＋", color: "#d47b0b", desc: "在售、有 FBA 库存，但广告花费和展示都为 0，属于有货却没被看见。", formula: "状态=在售 且 FBA可售≥1 且 广告花费≤0 且 展示≤0" },
     click: { label: "点击率差", short: "点击", icon: "↗", color: "#7955d9", desc: "展示已经达到目标但点击不足，从主图、价格、评分、标题和竞争环境入手。", formula: "展示达标，且实际点击 < 需要点击量" },
-    cvr: { label: "转化率差", short: "转化", icon: "◎", color: "#df4752", desc: "展示与点击达标但广告订单不足，重点检查五点、A+、视频、价格与评论。", formula: "展示、点击达标，且实际广告单 < 需要广告单" },
+    cvr: { label: "转化率差", short: "转化", icon: "◎", color: "#df4752", desc: "展示与点击达标但广告销量不足，重点检查五点、A+、视频、价格与评论。", formula: "展示、点击达标，且实际广告销量 < 需要广告销量" },
     c4: { label: "自然流量偏低", short: "自然流量", icon: "⌁", color: "#139a61", desc: "广告漏斗前三步都达标，但总销量仍不足，说明自然排名与权重需要拉升。", formula: "广告展示、点击、订单均达标，且总销量 < 需要月销量" },
     slow: { label: "滞销品优化", short: "滞销", icon: "◷", color: "#a56b20", desc: "近 30 天无销量的有库存商品，按近 30 天广告展示量分成低、中、高潜力三级。", formula: "FBA可售>0 且 近30天销量=0" },
     slow_midlow: { label: "中低潜力", short: "中低潜", icon: "◐", color: "#a56b20", desc: "集中查看低潜力与中潜力滞销商品，可分别筛选并直接处理。", formula: "低潜力 或 中潜力" },
     sl_low: { label: "低潜力滞销", short: "低潜", icon: "◷", color: "#9a7b48", desc: "近 30 天广告展示量低于 700，商品几乎没有获得曝光，优先扩充展示机会。", formula: "销量=0 且 展示<700 且 FBA可售>0" },
     sl_mid: { label: "中潜力滞销", short: "中潜", icon: "◷", color: "#b66b22", desc: "近 30 天广告展示量为 700–1499，已有曝光但没有成交，重点检查点击和转化承接。", formula: "销量=0 且 700≤展示<1500 且 FBA可售>0" },
     sl_high: { label: "高潜力滞销", short: "高潜", icon: "◷", color: "#8a4f16", desc: "近 30 天广告展示量达到 1500 以上仍无成交，是最值得优先检查转化的商品。", formula: "销量=0 且 展示≥1500 且 FBA可售>0" },
-    ad: { label: "广告无效花费", short: "广告花费", icon: "◌", color: "#b2397c", desc: "广告已经花钱但没有产出，优先否词、降价、调预算或拆分广告活动。", formula: "广告花费>10 且（ACOS>20% 或 广告订单=0）" },
+    ad: { label: "广告无效花费", short: "广告花费", icon: "◌", color: "#b2397c", desc: "广告已经花钱但没有产出，优先否词、降价、调预算或拆分广告活动。", formula: "广告花费>10 且（ACOS>20% 或 广告销量=0）" },
     refund: { label: "高退货率", short: "退货", icon: "↩", color: "#e05e46", desc: "退款量达到 2 次且退款率偏高，优先复核质量、尺寸、描述与包装。", formula: "退款量≥2 且 退款率>15%" },
     score: { label: "低评分优化", short: "低分", icon: "☆", color: "#d48a09", desc: "评分低于 3 分，需要检查差评原因、产品问题和 listing 预期管理。", formula: "0<评分<3" }
   };
@@ -168,7 +168,7 @@
     { key: "status", label: "状态", width: 64 }, { key: "sales", label: "销量", width: 62 }, { key: "order_qty", label: "订单量", width: 62 }, { key: "revenue", label: "销售额", width: 78 }, { key: "net_sales", label: "净销售额", width: 82 },
     { key: "refund_qty", label: "退款量", width: 62 }, { key: "refund_rate", label: "退款率", width: 66 }, { key: "score", label: "评分", width: 54 },
     { key: "reviews", label: "评论数", width: 62 }, { key: "fba_avail", label: "FBA可售", width: 72 }, { key: "fba_unavail", label: "FBA不可售", width: 76 }, { key: "kxb", label: "库销比", width: 64 },
-    { key: "ad_spend", label: "广告花费", width: 74 }, { key: "ad_orders", label: "广告订单量", width: 78 }, { key: "ad_rev", label: "广告销售额", width: 82 }, { key: "ad_share", label: "广告订单占比", width: 84 },
+    { key: "ad_spend", label: "广告花费", width: 74 }, { key: "ad_orders", label: "广告销量", width: 78 }, { key: "ad_rev", label: "广告销售额", width: 82 }, { key: "ad_share", label: "广告销量占比", width: 84 },
     { key: "imp", label: "展示", width: 72 }, { key: "clk", label: "点击", width: 62 }, { key: "ctr", label: "CTR", width: 62 },
     { key: "cvr", label: "广告CVR", width: 70 }, { key: "cpc", label: "CPC", width: 60 }, { key: "roas", label: "ROAS", width: 60 },
     { key: "acos", label: "ACOS", width: 64 }, { key: "acoas", label: "ACoAS", width: 66 }, { key: "price", label: "价格(原价)", width: 76 },
@@ -188,9 +188,9 @@
     { group: "库存", label: "库龄 0-30天" }, { group: "库存", label: "库龄 31-60天" }, { group: "库存", label: "库龄 61-90天" }, { group: "库存", label: "库龄 91-180天" },
     { group: "库存", label: "库龄 181-270天" }, { group: "库存", label: "库龄 271-330天" }, { group: "库存", label: "库龄 331-365天" }, { group: "库存", label: "库龄 365天以上" },
     { group: "利润", label: "订单毛利润额" }, { group: "利润", label: "订单毛利率" }, { group: "利润", label: "平均单个利润" },
-    { group: "广告", label: "广告花费" }, { group: "广告", label: "广告订单量" }, { group: "广告", label: "广告销售额" }, { group: "广告", label: "展示" },
+    { group: "广告", label: "广告花费" }, { group: "广告", label: "广告销量" }, { group: "广告", label: "广告销售额" }, { group: "广告", label: "展示" },
     { group: "广告", label: "点击" }, { group: "广告", label: "CTR" }, { group: "广告", label: "广告CVR" }, { group: "广告", label: "CPC" },
-    { group: "广告", label: "ROAS" }, { group: "广告", label: "ACOS" }, { group: "广告", label: "ACoAS" }, { group: "广告", label: "广告订单占比" },
+    { group: "广告", label: "ROAS" }, { group: "广告", label: "ACOS" }, { group: "广告", label: "ACoAS" }, { group: "广告", label: "广告销量占比" },
     { group: "问题", label: "问题板块" }
   ];
   const EXPORT_COLUMNS_STORAGE_KEY = "portal-export-columns-v1";
@@ -706,7 +706,7 @@
       state.profiles = profilesResult.data || []; state.batches = weeklyBatches.keep.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
       state.weeklyStats = (weeklyData || []).map((row) => ({ ...row, batch_id: remapBatchId(row.batch_id) }));
       state.actions = (actionsData || []).map((row) => ({ ...row, batch_id: remapBatchId(row.batch_id) })).sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
-      state.thresholds = thresholdsData || []; state.weeklyAssignments = remapWeeklyAssignments(assignmentsData || [], weeklyBatches.keepIds, weeklyBatches.alias);
+      state.thresholds = (thresholdsData || []).map(normalizeThresholdLabels); state.weeklyAssignments = remapWeeklyAssignments(assignmentsData || [], weeklyBatches.keepIds, weeklyBatches.alias);
       state.appSettings = Object.fromEntries((settingsData || []).map((row) => [row.key, row.value]));
       state.weeklySnapshots = (weeklySnapshotsData || []).filter((row) => !weeklyBatches.alias.has(Number(row.batch_id)));
       if (state.appSettings.site_name) setCachedSiteName(state.appSettings.site_name);
@@ -1014,6 +1014,14 @@
     return value === null || value === undefined || String(value).trim() === "" ? "—" : String(value);
   }
 
+  function localizeAdSalesTerms(value) {
+    return String(value ?? "").replace(/广告订单量/g, "广告销量").replace(/广告订单/g, "广告销量").replace(/广告单/g, "广告销量");
+  }
+
+  function normalizeThresholdLabels(row) {
+    return { ...row, name: localizeAdSalesTerms(row?.name), formula: localizeAdSalesTerms(row?.formula), note: localizeAdSalesTerms(row?.note) };
+  }
+
   function taskAssignmentTarget(assignments, owner, taskKey) {
     const keys = taskKey === "slow_midlow" ? ["slow_midlow", "sl_low", "sl_mid"] : [taskKey];
     return assignments
@@ -1025,7 +1033,7 @@
     if (boardKey === "ad") {
       const minSpend = thresholdNumber(26, 10);
       const acosLimit = thresholdNumber(15, 20);
-      return `广告花费>${fmt(minSpend, 2)} 且（ACOS>${fmt(acosLimit, 2)}% 或 广告订单=0）`;
+      return `广告花费>${fmt(minSpend, 2)} 且（ACOS>${fmt(acosLimit, 2)}% 或 广告销量=0）`;
     }
     return fallback;
   }
@@ -1482,7 +1490,7 @@
       { no: "①", label: "库销比", actual: product.kxb >= 900 ? "∞" : `${product.kxb.toFixed(1)} 个月`, target: `目标 ≤ ${kxbLimit} 个月`, ratio: kxbLimit > 0 ? Math.min(1, kxbLimit / Math.max(product.kxb, 0.01)) : 1, status: product.fba_avail <= 0 ? "无库存" : product.kxb > kxbLimit ? "进入分析" : "达标", tone: product.fba_avail <= 0 ? "gray" : product.kxb > kxbLimit ? "orange" : "green" },
       { no: "②", label: "展示量", actual: fmt(product.imp), target: `需要 ${fmt(product.needImp)}`, ratio: product.needImp > 0 ? Math.min(1, product.imp / product.needImp) : 1, status: product.needImp > 0 && product.imp < product.needImp ? "卡点" : "达标", tone: product.needImp > 0 && product.imp < product.needImp ? "red" : "green" },
       { no: "③", label: "点击量", actual: fmt(product.clk), target: `需要 ${fmt(product.needClk)}`, ratio: product.needClk > 0 ? Math.min(1, product.clk / product.needClk) : 1, status: product.needClk > 0 && product.clk < product.needClk ? "卡点" : "达标", tone: product.needClk > 0 && product.clk < product.needClk ? "orange" : "green" },
-      { no: "④", label: "广告单", actual: fmt(product.ad_orders), target: `需要 ${product.needOrders.toFixed(1)}`, ratio: product.needOrders > 0 ? Math.min(1, product.ad_orders / product.needOrders) : 1, status: product.needOrders > 0 && product.ad_orders < product.needOrders ? "卡点" : "达标", tone: product.needOrders > 0 && product.ad_orders < product.needOrders ? "orange" : "green" },
+      { no: "④", label: "广告销量", actual: fmt(product.ad_orders), target: `需要 ${product.needOrders.toFixed(1)}`, ratio: product.needOrders > 0 ? Math.min(1, product.ad_orders / product.needOrders) : 1, status: product.needOrders > 0 && product.ad_orders < product.needOrders ? "卡点" : "达标", tone: product.needOrders > 0 && product.ad_orders < product.needOrders ? "orange" : "green" },
       { no: "⑤", label: "自然销量", actual: fmt(product.sales), target: `需要 ${fmt(product.needMo)}`, ratio: product.needMo > 0 ? Math.min(1, product.sales / product.needMo) : 1, status: product.needMo > 0 && product.sales < product.needMo ? "不足" : "达标", tone: product.needMo > 0 && product.sales < product.needMo ? "red" : "green" }
     ];
     return `<div class="judgment-chain">${steps.map((step) => `<div class="judgment-step"><div class="judgment-index tone-${step.tone}">${step.no}</div><div class="judgment-main"><div class="judgment-title"><b>${step.label}</b><span class="judgment-actual">${step.actual}</span><span class="judgment-target">${step.target}</span></div><div class="judgment-progress"><i style="width:${(step.ratio * 100).toFixed(1)}%;background:${step.tone === "red" ? "var(--red)" : step.tone === "orange" ? "var(--orange)" : step.tone === "gray" ? "var(--muted-2)" : "var(--green)"}"></i></div></div><span class="pill pill-${step.tone}">${step.status}</span></div>`).join("")}</div>`;
@@ -1553,7 +1561,7 @@
       { key: "ctr", label: "CTR", direction: "up", formatter: (value) => fmtPct(value), isPct: true },
       { key: "cvr", label: "广告CVR", direction: "up", formatter: (value) => fmtPct(value), isPct: true },
       { key: "ad_spend", label: "广告花费", direction: "down", formatter: (value) => fmtMoney(value) },
-      { key: "ad_orders", label: "广告订单", direction: "up", formatter: (value) => fmt(value) },
+      { key: "ad_orders", label: "广告销量", direction: "up", formatter: (value) => fmt(value) },
       { key: "refund_qty", label: "退款量", direction: "down", formatter: (value) => fmt(value) },
       { key: "kxb", label: "库销比", direction: "down", formatter: (value) => Number(value) >= 900 ? "∞" : Number(value).toFixed(1) }
     ];
@@ -1592,7 +1600,7 @@
       { key: "ctr", label: "CTR", direction: "up", formatter: (value) => fmtPct(value), isPct: true },
       { key: "cvr", label: "广告CVR", direction: "up", formatter: (value) => fmtPct(value), isPct: true },
       { key: "ad_spend", label: "广告花费", direction: "down", formatter: (value) => fmtMoney(value) },
-      { key: "ad_orders", label: "广告订单", direction: "up", formatter: (value) => fmt(value) },
+      { key: "ad_orders", label: "广告销量", direction: "up", formatter: (value) => fmt(value) },
       { key: "refund_qty", label: "退款量", direction: "down", formatter: (value) => fmt(value) },
       { key: "kxb", label: "库销比", direction: "down", formatter: (value) => Number(value) >= 900 ? "∞" : Number(value).toFixed(1) }
     ];
@@ -1662,7 +1670,7 @@
     $("#modal").className = "modal xwide";
     $("#modal").dataset.msku = product.msku;
     $("#modal").dataset.shop = product.shop;
-    $("#modal").innerHTML = `<div class="modal-head"><div><h2>${escapeHtml(product.msku)}</h2><div class="modal-subline">${escapeHtml(product.shop)} · ${escapeHtml(product.country || "—")} · 负责人 ${escapeHtml(product.owner || "—")}${product.owner && state.profile?.name && product.owner !== state.profile.name ? ` · ${escapeHtml(state.profile.name)} 协助处理，完成计入 ${escapeHtml(product.owner)}` : ""}</div></div><div class="tag-list">${issueTagHtml(product, 5)}</div><button class="icon-btn close" data-action="close-modal">×</button></div><div class="modal-body action-modal-body"><div class="detail-grid"><div><span>销量</span><b>${fmt(product.sales)}</b></div><div><span title="优惠价优先，无优惠价时取原价">价格</span><b>${fmtMoney(sellingPrice(product))}</b></div><div><span>评分</span><b class="${product.score > 0 && product.score < thresholdNumber(24, 3) ? "bad" : ""}">${product.score > 0 ? product.score.toFixed(1) : "—"}</b></div><div><span>FBA可售</span><b>${fmt(product.fba_avail)}</b></div><div><span>展示</span><b>${fmt(product.imp)}</b></div><div><span>点击</span><b>${fmt(product.clk)}</b></div><div><span>CTR</span><b class="${product.ctr < thresholdNumber(5, 0.6) / 100 ? "bad" : ""}">${fmtPct(product.ctr)}</b></div><div><span>广告CVR</span><b class="${product.cvr < thresholdNumber(4, 5) / 100 ? "bad" : ""}">${fmtPct(product.cvr)}</b></div><div><span>广告花费</span><b>${fmtMoney(product.ad_spend)}</b></div><div><span>广告订单</span><b>${fmt(product.ad_orders)}</b></div><div><span>退款量</span><b>${fmt(product.refund_qty)}</b></div><div><span>库销比</span><b class="${product.kxb > thresholdNumber(1, 4) ? "warn" : ""}">${product.kxb >= 900 ? "∞" : product.kxb.toFixed(1)}</b></div></div><section class="action-section"><div class="action-section-head"><div><h3>当前判定链路</h3><p>实际值与所需目标逐级比较，红色或橙色表示当前卡点</p></div><span class="pill ${product.issueKeys.length ? "pill-red" : "pill-green"}">${product.issueKeys.length ? escapeHtml(BOARD[product.issueKeys[0]]?.label || "需优化") : "达标"}</span></div>${judgmentChainHtml(product)}</section><section class="action-section history-section"><div class="action-section-head"><div><h3>处理记录与指标快照</h3><p>只有实际处理商品时才保存指标；没有处理记录就没有历史快照</p></div><span class="pill pill-gray">${history.length} 条记录</span></div><div class="history-block-title"><div><b>历史处理记录</b><span>按时间倒序显示每次处理动作</span></div></div>${actionHistoryHtml(product, history)}<div class="history-block-title weekly-title"><div><b>处理指标周期快照</b><span>对比相邻两次实际处理时的指标变化</span></div></div>${processingSnapshotTable(history)}</section><section class="action-section action-form-section"><div class="action-section-head"><div><h3>新增本次处理</h3><p>处理类型用于归类，具体动作写清实际执行内容；提交后统一记为“已处理”</p></div></div><div class="form-grid two"><label>优化板块<select id="actionBoard">${BOARD_ORDER.map((key) => `<option value="${key}" ${key === defaultBoard ? "selected" : ""}>${escapeHtml(BOARD[key].label)}</option>`).join("")}</select></label><label>处理类型<select id="actionType">${ACTION_TYPES.map((type) => `<option value="${attr(type)}">${escapeHtml(type)}</option>`).join("")}</select></label><label style="grid-column:1/-1">具体动作与依据<span class="field-help">写清楚实际做了什么、为什么做。提交时会自动记录处理人、时间和当前指标。</span><textarea id="actionNote" placeholder="例：日预算 8 → 15；新增 4 个高相关词；7 天后观察展示是否达到 3 万"></textarea><div class="phrase-list">${["调价 29.90 → 27.90", "更换第一张主图", "补充尺寸对比图", "广告否词", "日预算 8 → 15", "报名 DOTD", "清理滞销库存", "翻新 Listing"].map((text) => `<button type="button" class="phrase" data-phrase="${attr(text)}">${escapeHtml(text)}</button>`).join("")}</div></label></div></section></div><div class="modal-foot"><button class="btn" data-action="close-modal">取消</button><button class="btn btn-primary" data-action="submit-action">提交处理记录</button></div>`;
+    $("#modal").innerHTML = `<div class="modal-head"><div><h2>${escapeHtml(product.msku)}</h2><div class="modal-subline">${escapeHtml(product.shop)} · ${escapeHtml(product.country || "—")} · 负责人 ${escapeHtml(product.owner || "—")}${product.owner && state.profile?.name && product.owner !== state.profile.name ? ` · ${escapeHtml(state.profile.name)} 协助处理，完成计入 ${escapeHtml(product.owner)}` : ""}</div></div><div class="tag-list">${issueTagHtml(product, 5)}</div><button class="icon-btn close" data-action="close-modal">×</button></div><div class="modal-body action-modal-body"><div class="detail-grid"><div><span>销量</span><b>${fmt(product.sales)}</b></div><div><span title="优惠价优先，无优惠价时取原价">价格</span><b>${fmtMoney(sellingPrice(product))}</b></div><div><span>评分</span><b class="${product.score > 0 && product.score < thresholdNumber(24, 3) ? "bad" : ""}">${product.score > 0 ? product.score.toFixed(1) : "—"}</b></div><div><span>FBA可售</span><b>${fmt(product.fba_avail)}</b></div><div><span>展示</span><b>${fmt(product.imp)}</b></div><div><span>点击</span><b>${fmt(product.clk)}</b></div><div><span>CTR</span><b class="${product.ctr < thresholdNumber(5, 0.6) / 100 ? "bad" : ""}">${fmtPct(product.ctr)}</b></div><div><span>广告CVR</span><b class="${product.cvr < thresholdNumber(4, 5) / 100 ? "bad" : ""}">${fmtPct(product.cvr)}</b></div><div><span>广告花费</span><b>${fmtMoney(product.ad_spend)}</b></div><div><span>广告销量</span><b>${fmt(product.ad_orders)}</b></div><div><span>退款量</span><b>${fmt(product.refund_qty)}</b></div><div><span>库销比</span><b class="${product.kxb > thresholdNumber(1, 4) ? "warn" : ""}">${product.kxb >= 900 ? "∞" : product.kxb.toFixed(1)}</b></div></div><section class="action-section"><div class="action-section-head"><div><h3>当前判定链路</h3><p>实际值与所需目标逐级比较，红色或橙色表示当前卡点</p></div><span class="pill ${product.issueKeys.length ? "pill-red" : "pill-green"}">${product.issueKeys.length ? escapeHtml(BOARD[product.issueKeys[0]]?.label || "需优化") : "达标"}</span></div>${judgmentChainHtml(product)}</section><section class="action-section history-section"><div class="action-section-head"><div><h3>处理记录与指标快照</h3><p>只有实际处理商品时才保存指标；没有处理记录就没有历史快照</p></div><span class="pill pill-gray">${history.length} 条记录</span></div><div class="history-block-title"><div><b>历史处理记录</b><span>按时间倒序显示每次处理动作</span></div></div>${actionHistoryHtml(product, history)}<div class="history-block-title weekly-title"><div><b>处理指标周期快照</b><span>对比相邻两次实际处理时的指标变化</span></div></div>${processingSnapshotTable(history)}</section><section class="action-section action-form-section"><div class="action-section-head"><div><h3>新增本次处理</h3><p>处理类型用于归类，具体动作写清实际执行内容；提交后统一记为“已处理”</p></div></div><div class="form-grid two"><label>优化板块<select id="actionBoard">${BOARD_ORDER.map((key) => `<option value="${key}" ${key === defaultBoard ? "selected" : ""}>${escapeHtml(BOARD[key].label)}</option>`).join("")}</select></label><label>处理类型<select id="actionType">${ACTION_TYPES.map((type) => `<option value="${attr(type)}">${escapeHtml(type)}</option>`).join("")}</select></label><label style="grid-column:1/-1">具体动作与依据<span class="field-help">写清楚实际做了什么、为什么做。提交时会自动记录处理人、时间和当前指标。</span><textarea id="actionNote" placeholder="例：日预算 8 → 15；新增 4 个高相关词；7 天后观察展示是否达到 3 万"></textarea><div class="phrase-list">${["调价 29.90 → 27.90", "更换第一张主图", "补充尺寸对比图", "广告否词", "日预算 8 → 15", "报名 DOTD", "清理滞销库存", "翻新 Listing"].map((text) => `<button type="button" class="phrase" data-phrase="${attr(text)}">${escapeHtml(text)}</button>`).join("")}</div></label></div></section></div><div class="modal-foot"><button class="btn" data-action="close-modal">取消</button><button class="btn btn-primary" data-action="submit-action">提交处理记录</button></div>`;
     showModal();
     setTimeout(() => $("#actionNote")?.focus(), 80);
   }
@@ -1706,7 +1714,7 @@
     const product = state.products.find((p) => p.msku === msku && p.shop === shop);
     if (!product) { toast("没有找到这个商品", "error"); return; }
     const actions = state.actions.filter((a) => a.msku === msku && a.shop === shop).sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
-    $("#drawer").innerHTML = `<div class="drawer-head"><div><h2 class="mono">${escapeHtml(product.msku)}</h2><p>${escapeHtml(product.shop)} · ${escapeHtml(product.country || "—")} · 负责人 ${escapeHtml(product.owner || "—")}</p><div class="tag-list" style="margin-top:8px">${issueTagHtml(product, 5)}</div></div><button class="icon-btn close" data-action="close-drawer">×</button></div><div class="drawer-body"><div class="detail-grid"><div><span>销量</span><b>${fmt(product.sales)}</b></div><div><span title="优惠价优先，无优惠价时取原价">价格</span><b>${fmtMoney(sellingPrice(product))}</b></div><div><span>评分</span><b class="${product.score > 0 && product.score < thresholdNumber(24, 3) ? "bad" : ""}">${product.score > 0 ? product.score.toFixed(1) : "—"}</b></div><div><span>FBA可售</span><b>${fmt(product.fba_avail)}</b></div><div><span>展示</span><b>${fmt(product.imp)}</b></div><div><span>点击</span><b>${fmt(product.clk)}</b></div><div><span>CTR</span><b class="${product.ctr < 0.006 ? "bad" : ""}">${fmtPct(product.ctr)}</b></div><div><span>广告CVR</span><b class="${product.cvr < 0.05 ? "bad" : ""}">${fmtPct(product.cvr)}</b></div><div><span>广告花费</span><b>${fmtMoney(product.ad_spend)}</b></div><div><span>广告订单</span><b>${fmt(product.ad_orders)}</b></div><div><span>退款量</span><b>${fmt(product.refund_qty)}</b></div><div><span>库销比</span><b class="${product.kxb > 4 ? "warn" : ""}">${product.kxb >= 900 ? "∞" : product.kxb.toFixed(1)}</b></div></div><section class="card"><div class="card-head"><div><h2>判定链路</h2><p>系统按当前阈值实时计算</p></div></div><div class="card-body" style="display:grid;gap:9px;font-size:11px"><div>① 库销比：<b>${product.kxb >= 900 ? "∞" : product.kxb.toFixed(1)} 个月</b> <span class="muted">（目标 ≤ 4）</span></div><div>② 展示：<b>${fmt(product.imp)}</b> / 需要 ${fmt(product.needImp)}</div><div>③ 点击：<b>${fmt(product.clk)}</b> / 需要 ${fmt(product.needClk)}</div><div>④ 广告单：<b>${fmt(product.ad_orders)}</b> / 需要 ${product.needOrders.toFixed(1)}</div><div>⑤ 自然销量：<b>${fmt(product.sales)}</b> / 需要 ${fmt(product.needMo)}</div></div></section><section class="card"><div class="card-head"><div><h2>处理时间轴</h2><p>共 ${actions.length} 条历史动作</p></div><button class="link-btn" data-action="open-action" data-msku="${attr(product.msku)}" data-shop="${attr(product.shop)}" data-board="${attr(product.issueKeys[0] || "show")}">＋ 新增动作</button></div><div class="card-body">${actions.length ? `<div class="timeline">${actions.map((action) => `<div class="timeline-item"><div class="timeline-time">${formatFullDateTime(action.created_at)} · ${escapeHtml(action.user_name || "未知")} · ${escapeHtml(BOARD[action.board]?.label || action.board || "")}</div><div class="timeline-text"><b>处理类型：${escapeHtml(action.action_type || "未分类")}</b><br><span>具体动作：${escapeHtml(action.note || "—")}</span>${action.expected_result ? `<br><span class="muted">预期：${escapeHtml(action.expected_result)}</span>` : ""}</div></div>`).join("")}</div>` : `<div class="empty"><b>还没有处理记录</b><span>从表格里的“写动作”开始记录</span></div>`}</div></section></div>`;
+    $("#drawer").innerHTML = `<div class="drawer-head"><div><h2 class="mono">${escapeHtml(product.msku)}</h2><p>${escapeHtml(product.shop)} · ${escapeHtml(product.country || "—")} · 负责人 ${escapeHtml(product.owner || "—")}</p><div class="tag-list" style="margin-top:8px">${issueTagHtml(product, 5)}</div></div><button class="icon-btn close" data-action="close-drawer">×</button></div><div class="drawer-body"><div class="detail-grid"><div><span>销量</span><b>${fmt(product.sales)}</b></div><div><span title="优惠价优先，无优惠价时取原价">价格</span><b>${fmtMoney(sellingPrice(product))}</b></div><div><span>评分</span><b class="${product.score > 0 && product.score < thresholdNumber(24, 3) ? "bad" : ""}">${product.score > 0 ? product.score.toFixed(1) : "—"}</b></div><div><span>FBA可售</span><b>${fmt(product.fba_avail)}</b></div><div><span>展示</span><b>${fmt(product.imp)}</b></div><div><span>点击</span><b>${fmt(product.clk)}</b></div><div><span>CTR</span><b class="${product.ctr < 0.006 ? "bad" : ""}">${fmtPct(product.ctr)}</b></div><div><span>广告CVR</span><b class="${product.cvr < 0.05 ? "bad" : ""}">${fmtPct(product.cvr)}</b></div><div><span>广告花费</span><b>${fmtMoney(product.ad_spend)}</b></div><div><span>广告销量</span><b>${fmt(product.ad_orders)}</b></div><div><span>退款量</span><b>${fmt(product.refund_qty)}</b></div><div><span>库销比</span><b class="${product.kxb > 4 ? "warn" : ""}">${product.kxb >= 900 ? "∞" : product.kxb.toFixed(1)}</b></div></div><section class="card"><div class="card-head"><div><h2>判定链路</h2><p>系统按当前阈值实时计算</p></div></div><div class="card-body" style="display:grid;gap:9px;font-size:11px"><div>① 库销比：<b>${product.kxb >= 900 ? "∞" : product.kxb.toFixed(1)} 个月</b> <span class="muted">（目标 ≤ 4）</span></div><div>② 展示：<b>${fmt(product.imp)}</b> / 需要 ${fmt(product.needImp)}</div><div>③ 点击：<b>${fmt(product.clk)}</b> / 需要 ${fmt(product.needClk)}</div><div>④ 广告销量：<b>${fmt(product.ad_orders)}</b> / 需要 ${product.needOrders.toFixed(1)}</div><div>⑤ 自然销量：<b>${fmt(product.sales)}</b> / 需要 ${fmt(product.needMo)}</div></div></section><section class="card"><div class="card-head"><div><h2>处理时间轴</h2><p>共 ${actions.length} 条历史动作</p></div><button class="link-btn" data-action="open-action" data-msku="${attr(product.msku)}" data-shop="${attr(product.shop)}" data-board="${attr(product.issueKeys[0] || "show")}">＋ 新增动作</button></div><div class="card-body">${actions.length ? `<div class="timeline">${actions.map((action) => `<div class="timeline-item"><div class="timeline-time">${formatFullDateTime(action.created_at)} · ${escapeHtml(action.user_name || "未知")} · ${escapeHtml(BOARD[action.board]?.label || action.board || "")}</div><div class="timeline-text"><b>处理类型：${escapeHtml(action.action_type || "未分类")}</b><br><span>具体动作：${escapeHtml(action.note || "—")}</span>${action.expected_result ? `<br><span class="muted">预期：${escapeHtml(action.expected_result)}</span>` : ""}</div></div>`).join("")}</div>` : `<div class="empty"><b>还没有处理记录</b><span>从表格里的“写动作”开始记录</span></div>`}</div></section></div>`;
     $("#drawer").classList.remove("hidden"); $("#drawerBackdrop").classList.remove("hidden");
   }
 
@@ -2230,7 +2238,7 @@ ${action.note || ""}
       const results = await Promise.all(updates.map((row) => sb.from("thresholds").update({ value: String(row.value), updated_at: new Date().toISOString(), updated_by: state.profile.id }).eq("id", row.id)));
       const failed = results.find((result) => result.error);
       if (failed) throw failed.error;
-      state.thresholds = await loadAllRows("thresholds", (query) => query.order("id", { ascending: true }));
+      state.thresholds = (await loadAllRows("thresholds", (query) => query.order("id", { ascending: true }))).map(normalizeThresholdLabels);
       recomputeAllProducts();
       renderView();
       toast(reset ? "已恢复默认阈值并重新计算" : "阈值已保存，当前数据已按新规则重新计算", "success");
@@ -2394,7 +2402,7 @@ ${action.note || ""}
     const sample = { "ASIN": "B0XXXXXXXX", "MSKU": "DEMO-001", "Fnsku": "X000000000", "国家": "沙特阿拉伯", "店铺": "lontime", "负责人": state.profile?.name || "王丹", "销量": 12, "订单量": 10, "销售额": 720.5, "净销售额": 680, "退款量": 0, "评分": 4.6, "评论数": 38, "FBA-可售数量": 25, "FBA-不可售数量": 3, "FBA货值（可售+不可售）": 800, "订单毛利润额": 120.5, "广告花费": 24.5, "广告销量": 3, "广告销售额": 180.5, "展示": 5200, "点击": 45, "状态": "在售", "价格(原价)": 59.9, "优惠价(当前listing前台价格)": 54.9 };
     const dataSheet = XLSX.utils.json_to_sheet([sample], { header: headers });
     dataSheet["!cols"] = headers.map((header) => ({ wch: Math.max(12, Math.min(28, header.length + 4)) }));
-    const noteRows = [[`${String(state.appSettings?.site_name || DEFAULT_SITE_NAME).trim() || DEFAULT_SITE_NAME} · 总 Listing 数据导入模板`], ["字段", "说明"], ["一行主键", "MSKU + 店铺，同一文件内不可重复"], ["负责人", "必须与系统账号姓名完全一致"], ["新增原始字段", "净销售额、广告销售额、FBA不可售数量、订单毛利润额、订单量。订单量用于团队对比，FBA不可售数量用于汇总不可售库存和款数，订单毛利润额用于计算订单毛利率与平均单个利润。"], ["自动计算", "退款率=退款量/销量；广告订单占比=广告销量/销量；CTR=点击/展示；广告CVR=广告销量/点击；ROAS=广告销售额/广告花费；ACOS=广告花费/广告销售额（广告花费>0且广告销售额=0时按100%）；ACoAS=广告花费/净销售额；订单毛利率=订单毛利润额/净销售额；平均单个利润=订单毛利润额/销量×1.7"], ["库龄", "按件数填写 8 个库龄段；库龄货值按各库龄库存件数比例分摊 FBA货值"], ["导入规则", "同一周期重复导入会覆盖更新原周次；确认后清空旧产品明细，保留处理记录、历史周统计和看板周汇总快照"]];
+    const noteRows = [[`${String(state.appSettings?.site_name || DEFAULT_SITE_NAME).trim() || DEFAULT_SITE_NAME} · 总 Listing 数据导入模板`], ["字段", "说明"], ["一行主键", "MSKU + 店铺，同一文件内不可重复"], ["负责人", "必须与系统账号姓名完全一致"], ["新增原始字段", "净销售额、广告销售额、FBA不可售数量、订单毛利润额、订单量。订单量用于团队对比，FBA不可售数量用于汇总不可售库存和款数，订单毛利润额用于计算订单毛利率与平均单个利润。"], ["自动计算", "退款率=退款量/销量；广告销量占比=广告销量/销量；CTR=点击/展示；广告CVR=广告销量/点击；ROAS=广告销售额/广告花费；ACOS=广告花费/广告销售额（广告花费>0且广告销售额=0时按100%）；ACoAS=广告花费/净销售额；订单毛利率=订单毛利润额/净销售额；平均单个利润=订单毛利润额/销量×1.7"], ["库龄", "按件数填写 8 个库龄段；库龄货值按各库龄库存件数比例分摊 FBA货值"], ["导入规则", "同一周期重复导入会覆盖更新原周次；确认后清空旧产品明细，保留处理记录、历史周统计和看板周汇总快照"]];
     const noteSheet = XLSX.utils.aoa_to_sheet(noteRows); noteSheet["!cols"] = [{ wch: 20 }, { wch: 72 }];
     const workbook = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(workbook, dataSheet, "总Listing数据"); XLSX.utils.book_append_sheet(workbook, noteSheet, "填写说明"); XLSX.writeFile(workbook, "总Listing数据_导入模板.xlsx");
   }
@@ -2670,7 +2678,7 @@ ${action.note || ""}
       "订单毛利率": p.gross_margin,
       "平均单个利润": p.avg_profit,
       "广告花费": p.ad_spend,
-      "广告订单量": p.ad_orders,
+      "广告销量": p.ad_orders,
       "广告销售额": p.ad_rev,
       "展示": p.imp,
       "点击": p.clk,
@@ -2680,7 +2688,7 @@ ${action.note || ""}
       "ROAS": p.roas,
       "ACOS": p.acos,
       "ACoAS": p.acoas,
-      "广告订单占比": p.adShare,
+      "广告销量占比": p.adShare,
       "问题板块": (p.issueKeys || []).map((key) => BOARD[key]?.label || key).join(" / ")
     };
   }
