@@ -23,6 +23,7 @@
   const fmtMoney = (value) => Number(value || 0).toLocaleString("zh-CN", { maximumFractionDigits: 2 });
   const sellingPrice = (row) => num(row?.sale_price) || num(row?.price);
   const fmtPct = (value, digits = 2) => `${(Number(value || 0) * 100).toFixed(digits)}%`;
+  const pct2Number = (value) => Number((Number(value || 0) * 100).toFixed(2));
   const shortNum = (value) => {
     const n = Number(value || 0);
     if (Math.abs(n) >= 100000000) return `${(n / 100000000).toFixed(1)}亿`;
@@ -1053,7 +1054,7 @@
     const toleranceClick = thresholdNumber(7, 100) / 100;
     const toleranceCvr = thresholdNumber(8, 100) / 100;
     const toleranceC4 = thresholdNumber(9, 100) / 100;
-    const acosLimit = Math.max(0, thresholdNumber(15, 20) / 100);
+    const acosLimitPct = Math.max(0, thresholdNumber(15, 20));
     const slowLowMax = Math.max(0, thresholdNumber(18, 700));
     const slowMidParts = thresholdParts(19, [700, 1500]);
     const slowHighStart = Math.max(slowLowMax + 1, slowMidParts[1]);
@@ -1100,7 +1101,7 @@
     const issueKeys = [];
     if (needad) issueKeys.push("needad"); else if (cat) issueKeys.push(cat);
     if (slowType) issueKeys.push(slowType);
-    if (adSpend > adSpendMin && (acos > acosLimit || adOrders <= 0)) issueKeys.push("ad");
+    if (adSpend > adSpendMin && (pct2Number(acos) > acosLimitPct || adOrders <= 0)) issueKeys.push("ad");
     if (refundFlag) issueKeys.push("refund");
     if (num(p.score) > 0 && num(p.score) < scoreLimit) issueKeys.push("score");
     return { ...p, sales, order_qty: orderQty, revenue, net_sales: netSales, refund_qty: refundQty, refund_rate: refundRate, score: num(p.score), reviews: num(p.reviews), fba_avail: fbaAvail, fba_unavail: fbaUnavail, fba_value: num(p.fba_value), order_gross_profit: orderGrossProfit, gross_margin: grossMargin, avg_profit: avgProfit, ad_spend: adSpend, ad_rev: adRevenue, ad_orders: adOrders, imp, clk, price: num(p.price), sale_price: num(p.sale_price), age0, age31, age61, age91, age181, age271, age331, age365p, old60, old90, old180, old270, kxb, needMo, needOrders, needClk, needImp, ctr, cvr, cpc, roas, acos, acoas, adShare, refundFlag, slowType, needad, cat, issueKeys: [...new Set(issueKeys)], _key: `${p.shop || ""}::${p.msku || ""}` };
@@ -1392,7 +1393,7 @@
     else if (key === "cvr") { content = fmtPct(product.cvr); if (product.cvr < thresholdNumber(4, 5) / 100) extraClass = "bad"; }
     else if (key === "cpc") content = fmtMoney(product.cpc);
     else if (key === "roas") content = product.roas ? Number(product.roas).toFixed(2) : "—";
-    else if (key === "acos") { content = product.acos ? fmtPct(product.acos) : "—"; if (product.acos > thresholdNumber(15, 20) / 100) extraClass = "bad"; }
+    else if (key === "acos") { content = product.acos ? fmtPct(product.acos) : "—"; if (pct2Number(product.acos) > thresholdNumber(15, 20)) extraClass = "bad"; }
     else if (key === "acoas") content = fmtPct(product.acoas);
     else if (key === "price") content = fmtMoney(product.price);
     else if (key === "sale_price") content = fmtMoney(product.sale_price);
