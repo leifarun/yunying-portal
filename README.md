@@ -2,12 +2,14 @@
 
 这是基于原 `运营中台原型.html` 改造的团队网页版最小可用版本。前端使用原生 HTML/CSS/JavaScript，数据、登录和处理记录存储在 Supabase。
 
-当前线上版本：`V18`
+当前线上版本：`V19`
 正式网址：`https://leifarun.github.io/yunying-portal/`
-数据库迁移：`001`–`009`、`011`–`019` 已应用并验证；`010` 待执行
+数据库迁移：`001`–`009`、`011`–`013`、`015`–`019` 已应用并验证；`010`、`014`、`020` 待执行
 
 ## 当前发布摘要
 
+- 同一周期（周起始 + 周结束）重复导入改为覆盖更新原批次，不再新增重复周次；历史重复周次会在执行迁移 `020` 后自动合并
+- 导入模板“广告订单量”列名改为“广告销量”，仍兼容旧模板的“广告订单量 / 广告订单”表头；广告订单占比、广告CVR 等阈值与公式不变
 - “广告无效花费”判定规则实时读取阈值：广告花费 `>10`，且 ACOS `>20%` 或广告订单 `=0`
 - 滞销潜力改为按近 30 天广告展示量分级：低潜力 `<700`、中潜力 `700–1499`、高潜力 `≥1500`
 - 周任务保留“中低潜力”“高潜力”两个滞销板块；低潜力和中潜力只作为导航子级
@@ -156,7 +158,9 @@
 
 `supabase/migrations/019_invalid_ad_spend_default.sql`
 
-`001`–`009`、`011`–`019` 已应用到当前项目；`010_clear_action_history_safe_delete.sql` 仍需在 SQL Editor 执行。后续重建时请按文件名顺序执行。
+`supabase/migrations/020_dedupe_weekly_batches.sql`
+
+`001`–`009`、`011`–`013`、`015`–`019` 已应用到当前项目；`010_clear_action_history_safe_delete.sql`、`014_team_leader_role.sql`、`020_dedupe_weekly_batches.sql` 仍需在 SQL Editor 执行。后续重建时请按文件名顺序执行。
 
 迁移已经应用到当前项目，并验证了：
 
@@ -269,12 +273,14 @@ Supabase 提供的是数据库、认证和存储，不会自动托管这个静�
 
 `净销售额 / 广告销售额 / 订单量 / FBA不可售数量 / 订单毛利润额`
 
+导入模板中的 `广告销量` 列对应原来的 `广告订单量`，旧模板表头仍可正常校验导入。
+
 系统会自动计算：
 
 - 退款率 = 退款量 ÷ 销量
-- 广告订单占比 = 广告订单量 ÷ 销量
+- 广告订单占比 = 广告销量 ÷ 销量
 - CTR = 点击 ÷ 展示
-- 广告CVR = 广告订单量 ÷ 点击
+- 广告CVR = 广告销量 ÷ 点击
 - ROAS = 广告销售额 ÷ 广告花费
 - ACOS = 广告花费 ÷ 广告销售额
 - ACoAS = 广告花费 ÷ 净销售额
@@ -331,7 +337,8 @@ yunying-portal/
 │     ├─ 016_task_assignment_actor.sql
 │     ├─ 017_products_cursor_indexes.sql
 │     ├─ 018_slow_potential_impressions.sql
-│     └─ 019_invalid_ad_spend_default.sql
+│     ├─ 019_invalid_ad_spend_default.sql
+│     └─ 020_dedupe_weekly_batches.sql
 ├─ DEPLOY_NEW_DEPARTMENT.md
 ├─ README.md
 ├─ CHANGELOG.md

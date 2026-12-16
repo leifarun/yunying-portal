@@ -247,7 +247,7 @@
     { key: "fba_value", label: "FBA货值（可售+不可售）", aliases: ["fba货值（可售+不可售）", "fba货值", "货值"] },
     { key: "order_gross_profit", label: "订单毛利润额", aliases: ["订单毛利润额", "订单毛利额", "毛利润额"] },
     { key: "ad_spend", label: "广告花费", aliases: ["广告花费"] },
-    { key: "ad_orders", label: "广告订单量", aliases: ["广告订单量", "广告订单"] },
+    { key: "ad_orders", label: "广告销量", aliases: ["广告销量", "广告订单量", "广告订单"] },
     { key: "ad_rev", label: "广告销售额", aliases: ["广告销售额", "广告销售额（近30天）", "广告销售额(近30天)"] },
     { key: "imp", label: "展示", aliases: ["展示", "展示量", "曝光", "曝光量"] },
     { key: "clk", label: "点击", aliases: ["点击", "点击量"] },
@@ -645,6 +645,46 @@
     await loadWorkspace();
   }
 
+  function batchPeriodKey(batch) {
+    return batch?.week_start && batch?.week_end ? `${batch.week_start}|${batch.week_end}` : `id:${batch?.id}`;
+  }
+
+  function resolveWeeklyBatches(rawBatches) {
+    const groups = new Map();
+    (rawBatches || []).forEach((batch) => {
+      const key = batchPeriodKey(batch);
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(batch);
+    });
+    const keepIds = new Set(), alias = new Map();
+    groups.forEach((rows) => {
+      const ranked = [...rows].sort((a, b) => {
+        const currentDiff = Number(Boolean(b.is_current)) - Number(Boolean(a.is_current));
+        if (currentDiff) return currentDiff;
+        const activeDiff = Number(b.status === "已生效") - Number(a.status === "已生效");
+        if (activeDiff) return activeDiff;
+        return Number(b.id) - Number(a.id);
+      });
+      const keep = ranked[0];
+      keepIds.add(Number(keep.id));
+      ranked.slice(1).forEach((row) => alias.set(Number(row.id), Number(keep.id)));
+    });
+    return { keepIds, alias, keep: (rawBatches || []).filter((batch) => keepIds.has(Number(batch.id))) };
+  }
+
+  function remapWeeklyAssignments(rows, keepIds, alias) {
+    const ordered = [...rows].sort((a, b) => Number(keepIds.has(Number(b.batch_id))) - Number(keepIds.has(Number(a.batch_id))));
+    const seen = new Set(), output = [];
+    ordered.forEach((row) => {
+      const originalId = Number(row.batch_id);
+      const mappedId = alias.get(originalId) ?? originalId;
+      const key = `${mappedId}|${row.owner}|${row.board_key}`;
+      if (seen.has(key)) return;
+      seen.add(key); output.push({ ...row, batch_id: mappedId });
+    });
+    return output;
+  }
+
   async function loadWorkspace(showToast = false) {
     if (state.loading) return;
     setLoading(true); setSync("busy", "同步中");
@@ -660,14 +700,19 @@
         loadAllRows("weekly_metric_snapshots", (query) => query.order("week_start", { ascending: true })).catch((error) => { console.warn("weekly_metric_snapshots unavailable", error); return []; })
       ]);
       if (profilesResult.error) throw profilesResult.error;
-      state.profiles = profilesResult.data || []; state.batches = (batchesData || []).sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
-      state.weeklyStats = weeklyData || []; state.actions = (actionsData || []).sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
-      state.thresholds = thresholdsData || []; state.weeklyAssignments = assignmentsData || [];
+      const weeklyBatches = resolveWeeklyBatches(batchesData || []);
+      const remapBatchId = (id) => id === null || id === undefined ? id : (weeklyBatches.alias.get(Number(id)) ?? Number(id));
+      state.profiles = profilesResult.data || []; state.batches = weeklyBatches.keep.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+      state.weeklyStats = (weeklyData || []).map((row) => ({ ...row, batch_id: remapBatchId(row.batch_id) }));
+      state.actions = (actionsData || []).map((row) => ({ ...row, batch_id: remapBatchId(row.batch_id) })).sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+      state.thresholds = thresholdsData || []; state.weeklyAssignments = remapWeeklyAssignments(assignmentsData || [], weeklyBatches.keepIds, weeklyBatches.alias);
       state.appSettings = Object.fromEntries((settingsData || []).map((row) => [row.key, row.value]));
-      state.weeklySnapshots = weeklySnapshotsData || [];
+      state.weeklySnapshots = (weeklySnapshotsData || []).filter((row) => !weeklyBatches.alias.has(Number(row.batch_id)));
       if (state.appSettings.site_name) setCachedSiteName(state.appSettings.site_name);
       applySiteName();
       state.currentBatch = state.batches.find((batch) => batch.is_current) || state.batches[0] || null;
+      if (state.selectedWeekId && weeklyBatches.alias.has(Number(state.selectedWeekId))) state.selectedWeekId = weeklyBatches.alias.get(Number(state.selectedWeekId));
+      if (state.selectedWeekId && !state.batches.some((batch) => Number(batch.id) === Number(state.selectedWeekId))) state.selectedWeekId = null;
       state.selectedWeekId = state.selectedWeekId || state.currentBatch?.id || null;
       state.products = state.currentBatch ? await loadProducts(state.currentBatch.id) : [];
       state.loading = false; renderChrome(); renderView(); setSync("ok", "已同步");
@@ -2199,7 +2244,7 @@ ${action.note || ""}
       return;
     }
     const batch = state.currentBatch;
-    $("#content").innerHTML = `<div class="page-head"><div><h1>导入中心</h1><p>每周一次标准导入；切换成功后只清空上一批产品明细，不清理处理记录。</p></div><div class="page-actions"><span class="pill pill-blue">仅主管可用</span><button class="btn" data-action="download-template">下载标准模板</button></div></div>${batch ? `<div class="hint"><strong>当前批次</strong><span>${weekText(batch)} · ${fmt(batch.row_count || state.products.length)} 行产品 · 导入于 ${formatFullDateTime(batch.created_at)}</span></div>` : `<div class="hint"><strong>首次导入</strong><span>请使用标准模板整理数据。导入成功后，本周产品会进入所有优化板块。</span></div>`}<div class="steps"><div class="step active"><b><i>1</i>下载模板</b><p>固定 ${IMPORT_COLUMNS.length} 列，随附填写说明</p></div><div class="step"><b><i>2</i>整理数据</b><p>一行一个 MSKU + 店铺</p></div><div class="step"><b><i>3</i>上传校验</b><p>自动检查字段与负责人</p></div><div class="step"><b><i>4</i>确认切换</b><p>旧产品清理，动作记录保留</p></div></div><div class="upload-grid"><div class="card"><div class="card-head"><div><h2>上传本周文件</h2><p>支持 .xlsx 与 .csv，建议优先使用模板</p></div></div><div class="card-body"><label class="dropzone" id="dropzone"><input id="importFile" type="file" accept=".xlsx,.xls,.csv"><span class="drop-icon">⇧</span><b>拖拽文件到这里，或点击选择</b><p>文件只会在浏览器中解析校验，确认后才分批写入 Supabase。</p></label><div id="importPreview" style="margin-top:16px"></div></div></div><div class="card"><div class="card-head"><div><h2>每周批次设置</h2><p>导入前确认周期和边界</p></div></div><div class="card-body"><div class="form-grid"><label>周起始日期<input id="weekStart" type="date" value="${dateOnly(startOfWeek())}"></label><label>周结束日期<input id="weekEnd" type="date" value="${dateOnly(endOfWeek())}"></label><label>批次规则<span class="field-help">新导入成功后，旧批次的产品明细会被清理；旧处理记录、动作快照和周统计不会被清理。免费版 500MB 足够长期使用。</span></label></div><div class="template-list" style="margin-top:16px"><div class="template-item"><div class="template-icon">XLS</div><div><b>总Listing数据_导入模板.xlsx</b><small>${IMPORT_COLUMNS.length} 列标准模板 + 填写说明</small></div><button class="btn btn-sm" data-action="download-template">下载</button></div><div class="template-item"><div class="template-icon">SQL</div><div><b>数据保留策略</b><small>产品明细按周替换；处理记录永久保留</small></div><span class="pill pill-green">已配置</span></div></div></div></div></div>`;
+    $("#content").innerHTML = `<div class="page-head"><div><h1>导入中心</h1><p>每周一次标准导入；切换成功后只清空上一批产品明细，不清理处理记录。</p></div><div class="page-actions"><span class="pill pill-blue">仅主管可用</span><button class="btn" data-action="download-template">下载标准模板</button></div></div>${batch ? `<div class="hint"><strong>当前批次</strong><span>${weekText(batch)} · ${fmt(batch.row_count || state.products.length)} 行产品 · 导入于 ${formatFullDateTime(batch.created_at)}</span></div>` : `<div class="hint"><strong>首次导入</strong><span>请使用标准模板整理数据。导入成功后，本周产品会进入所有优化板块。</span></div>`}<div class="steps"><div class="step active"><b><i>1</i>下载模板</b><p>固定 ${IMPORT_COLUMNS.length} 列，随附填写说明</p></div><div class="step"><b><i>2</i>整理数据</b><p>一行一个 MSKU + 店铺</p></div><div class="step"><b><i>3</i>上传校验</b><p>自动检查字段与负责人</p></div><div class="step"><b><i>4</i>确认切换</b><p>旧产品清理，动作记录保留</p></div></div><div class="upload-grid"><div class="card"><div class="card-head"><div><h2>上传本周文件</h2><p>支持 .xlsx 与 .csv，建议优先使用模板</p></div></div><div class="card-body"><label class="dropzone" id="dropzone"><input id="importFile" type="file" accept=".xlsx,.xls,.csv"><span class="drop-icon">⇧</span><b>拖拽文件到这里，或点击选择</b><p>文件只会在浏览器中解析校验，确认后才分批写入 Supabase。</p></label><div id="importPreview" style="margin-top:16px"></div></div></div><div class="card"><div class="card-head"><div><h2>每周批次设置</h2><p>导入前确认周期和边界</p></div></div><div class="card-body"><div class="form-grid"><label>周起始日期<input id="weekStart" type="date" value="${dateOnly(startOfWeek())}"></label><label>周结束日期<input id="weekEnd" type="date" value="${dateOnly(endOfWeek())}"></label><label>批次规则<span class="field-help">同一周期重复导入会覆盖更新原周次，不会新增重复周次；新导入成功后，旧批次的产品明细会被清理，旧处理记录、动作快照和周统计不会被清理。免费版 500MB 足够长期使用。</span></label></div><div class="template-list" style="margin-top:16px"><div class="template-item"><div class="template-icon">XLS</div><div><b>总Listing数据_导入模板.xlsx</b><small>${IMPORT_COLUMNS.length} 列标准模板 + 填写说明</small></div><button class="btn btn-sm" data-action="download-template">下载</button></div><div class="template-item"><div class="template-icon">SQL</div><div><b>数据保留策略</b><small>产品明细按周替换；处理记录永久保留</small></div><span class="pill pill-green">已配置</span></div></div></div></div></div>`;
     if (state.pendingImport) { const placeholder = $("#importPreview"); if (placeholder) placeholder.outerHTML = renderImportPreview(); }
   }
 
@@ -2281,7 +2326,11 @@ ${action.note || ""}
   async function confirmImport() {
     const job = state.pendingImport;
     if (!job || job.errors.length || state.busy) return;
-    if (!confirm(`确认导入 ${job.rows.length} 行并切换为当前周数据？\n\n切换后会清理旧产品明细，但处理记录会永久保留。`)) return;
+    const existingWeek = (state.batches || []).find((item) => item.week_start === job.weekStart && item.week_end === job.weekEnd);
+    const confirmText = existingWeek
+      ? `确认导入 ${job.rows.length} 行并覆盖更新 ${formatDate(job.weekStart)}–${formatDate(job.weekEnd)} 这一周的数据？\n\n该周已有批次记录，本次会覆盖更新原周次，不会新增重复周次；处理记录会永久保留。`
+      : `确认导入 ${job.rows.length} 行并切换为当前周数据？\n\n切换后会清理旧产品明细，但处理记录会永久保留。`;
+    if (!confirm(confirmText)) return;
     state.busy = true;
     const btn = $("[data-action='confirm-import']"); if (btn) { btn.disabled = true; btn.textContent = "正在导入…"; }
     const progress = $("#importProgress"); if (progress) { progress.classList.remove("hidden"); progress.innerHTML = `<div class="import-progress-head"><span>准备写入批次</span><span>0%</span></div><div class="progress"><i style="width:0%"></i></div><p>正在创建临时批次…</p>`; }
@@ -2319,7 +2368,7 @@ ${action.note || ""}
       updateImportProgress(95, "正在生成周统计并切换当前批次…");
       const { error: activateError } = await sb.rpc("activate_import_batch", { p_batch_id: batchId }); if (activateError) throw activateError;
       updateImportProgress(100, "导入完成，正在刷新工作台…");
-      state.pendingImport = null; toast("本周数据已切换，旧处理记录已保留", "success");
+      state.pendingImport = null; toast(existingWeek ? "该周数据已覆盖更新，旧处理记录已保留" : "本周数据已切换，旧处理记录已保留", "success");
       await loadWorkspace(); setView("dashboard");
     } catch (error) {
       console.error(error);
@@ -2341,10 +2390,10 @@ ${action.note || ""}
 
   function downloadTemplate() {
     const headers = IMPORT_COLUMNS.map((column) => column.label);
-    const sample = { "ASIN": "B0XXXXXXXX", "MSKU": "DEMO-001", "Fnsku": "X000000000", "国家": "沙特阿拉伯", "店铺": "lontime", "负责人": state.profile?.name || "王丹", "销量": 12, "订单量": 10, "销售额": 720.5, "净销售额": 680, "退款量": 0, "评分": 4.6, "评论数": 38, "FBA-可售数量": 25, "FBA-不可售数量": 3, "FBA货值（可售+不可售）": 800, "订单毛利润额": 120.5, "广告花费": 24.5, "广告订单量": 3, "广告销售额": 180.5, "展示": 5200, "点击": 45, "状态": "在售", "价格(原价)": 59.9, "优惠价(当前listing前台价格)": 54.9 };
+    const sample = { "ASIN": "B0XXXXXXXX", "MSKU": "DEMO-001", "Fnsku": "X000000000", "国家": "沙特阿拉伯", "店铺": "lontime", "负责人": state.profile?.name || "王丹", "销量": 12, "订单量": 10, "销售额": 720.5, "净销售额": 680, "退款量": 0, "评分": 4.6, "评论数": 38, "FBA-可售数量": 25, "FBA-不可售数量": 3, "FBA货值（可售+不可售）": 800, "订单毛利润额": 120.5, "广告花费": 24.5, "广告销量": 3, "广告销售额": 180.5, "展示": 5200, "点击": 45, "状态": "在售", "价格(原价)": 59.9, "优惠价(当前listing前台价格)": 54.9 };
     const dataSheet = XLSX.utils.json_to_sheet([sample], { header: headers });
     dataSheet["!cols"] = headers.map((header) => ({ wch: Math.max(12, Math.min(28, header.length + 4)) }));
-    const noteRows = [[`${String(state.appSettings?.site_name || DEFAULT_SITE_NAME).trim() || DEFAULT_SITE_NAME} · 总 Listing 数据导入模板`], ["字段", "说明"], ["一行主键", "MSKU + 店铺，同一文件内不可重复"], ["负责人", "必须与系统账号姓名完全一致"], ["新增原始字段", "净销售额、广告销售额、FBA不可售数量、订单毛利润额、订单量。订单量用于团队对比，FBA不可售数量用于汇总不可售库存和款数，订单毛利润额用于计算订单毛利率与平均单个利润。"], ["自动计算", "退款率=退款量/销量；广告订单占比=广告订单量/销量；CTR=点击/展示；广告CVR=广告订单量/点击；ROAS=广告销售额/广告花费；ACOS=广告花费/广告销售额；ACoAS=广告花费/净销售额；订单毛利率=订单毛利润额/净销售额；平均单个利润=订单毛利润额/销量×1.7"], ["库龄", "按件数填写 8 个库龄段；库龄货值按各库龄库存件数比例分摊 FBA货值"], ["导入规则", "确认后清空旧产品明细，保留处理记录、历史周统计和看板周汇总快照"]];
+    const noteRows = [[`${String(state.appSettings?.site_name || DEFAULT_SITE_NAME).trim() || DEFAULT_SITE_NAME} · 总 Listing 数据导入模板`], ["字段", "说明"], ["一行主键", "MSKU + 店铺，同一文件内不可重复"], ["负责人", "必须与系统账号姓名完全一致"], ["新增原始字段", "净销售额、广告销售额、FBA不可售数量、订单毛利润额、订单量。订单量用于团队对比，FBA不可售数量用于汇总不可售库存和款数，订单毛利润额用于计算订单毛利率与平均单个利润。"], ["自动计算", "退款率=退款量/销量；广告订单占比=广告销量/销量；CTR=点击/展示；广告CVR=广告销量/点击；ROAS=广告销售额/广告花费；ACOS=广告花费/广告销售额；ACoAS=广告花费/净销售额；订单毛利率=订单毛利润额/净销售额；平均单个利润=订单毛利润额/销量×1.7"], ["库龄", "按件数填写 8 个库龄段；库龄货值按各库龄库存件数比例分摊 FBA货值"], ["导入规则", "同一周期重复导入会覆盖更新原周次；确认后清空旧产品明细，保留处理记录、历史周统计和看板周汇总快照"]];
     const noteSheet = XLSX.utils.aoa_to_sheet(noteRows); noteSheet["!cols"] = [{ wch: 20 }, { wch: 72 }];
     const workbook = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(workbook, dataSheet, "总Listing数据"); XLSX.utils.book_append_sheet(workbook, noteSheet, "填写说明"); XLSX.writeFile(workbook, "总Listing数据_导入模板.xlsx");
   }
