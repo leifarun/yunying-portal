@@ -5,7 +5,7 @@
 当前线上版本：`V19`
 状态：已发布，GitHub Pages 构建成功
 最近发布：同一周重复导入覆盖更新 + 导入模板字段改名
-数据库迁移：`001`–`009`、`011`–`013`、`015`–`019` 已应用并验证；`010`、`014`、`020` 待应用
+数据库迁移：`001`–`009`、`011`–`013`、`015`–`020` 已应用并验证；`010`、`014` 待应用
 
 ## 一、如果这是新的 Codex 对话
 
@@ -242,7 +242,7 @@ Edge Function 使用服务端 Service Role，只允许创作者/主管按各自�
 - `supabase/migrations/017_products_cursor_indexes.sql`（已应用；两个商品批次游标索引已验证存在）
 - `supabase/migrations/018_slow_potential_impressions.sql`（已应用；阈值18–20更新为展示量700/1500）
 - `supabase/migrations/019_invalid_ad_spend_default.sql`（已应用；第26项广告花费默认值更新为10）
-- `supabase/migrations/020_dedupe_weekly_batches.sql`（待应用；清理历史重复周批次，同一周重复导入改为覆盖更新，并增加已生效批次周期唯一索引）
+- `supabase/migrations/020_dedupe_weekly_batches.sql`（已应用并验证；清理历史重复周批次，同一周重复导入改为覆盖更新，并增加已生效批次周期唯一索引；`12/07–12/13` 仅保留 1 个批次，重复周次为 0）
 
 ## 五、导入与存储策略
 
