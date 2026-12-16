@@ -103,7 +103,7 @@
     refund: { label: "高退货率", short: "退货", icon: "↩", color: "#e05e46", desc: "退款量达到 2 次且退款率偏高，优先复核质量、尺寸、描述与包装。", formula: "退款量≥2 且 退款率>15%" },
     score: { label: "低评分优化", short: "低分", icon: "☆", color: "#d48a09", desc: "评分低于 3 分，需要检查差评原因、产品问题和 listing 预期管理。", formula: "0<评分<3" }
   };
-  const BOARD_ORDER = ["show", "needad", "click", "cvr", "c4", "sl_low", "sl_mid", "sl_high", "ad", "refund", "score"];
+  const BOARD_ORDER = ["needad", "show", "click", "cvr", "c4", "sl_low", "sl_mid", "sl_high", "ad", "refund", "score"];
   const ACTION_BOARD_KEYS = [...BOARD_ORDER];
   const ACTION_BOARD_OPTIONS = ACTION_BOARD_KEYS.map((key) => ({ key, label: BOARD[key].label }));
   const isCreatorRole = (role) => role === "创作者";
@@ -133,8 +133,8 @@
   };
 
   const TASK_BOARDS = [
-    { key: "show", label: "展示量差", boards: ["show"] },
     { key: "needad", label: "需开广告", boards: ["needad"] },
+    { key: "show", label: "展示量差", boards: ["show"] },
     { key: "click", label: "点击率差", boards: ["click"] },
     { key: "cvr", label: "转化率差", boards: ["cvr"] },
     { key: "c4", label: "自然流量偏低", boards: ["c4"] },
@@ -198,9 +198,8 @@
   const NAV_SECTIONS = [
     { title: "数据视图", items: [{ view: "dashboard", label: "总数据看板", icon: "◫" }, { view: "products", board: "all", label: "总 Listing 数据", icon: "▦" }] },
     { title: "优化板块", items: [
-      { key: "show", view: "board", board: "show", label: "展示量差", children: [
-        { key: "needad", view: "board", board: "needad", label: "需开广告" }
-      ] },
+      { view: "board", board: "needad", label: "需开广告" },
+      { view: "board", board: "show", label: "展示量差" },
       { view: "board", board: "click", label: "点击率差" },
       { view: "board", board: "cvr", label: "转化率差" },
       { view: "board", board: "c4", label: "自然流量偏低" },
@@ -1090,8 +1089,7 @@
     const needad = status === "在售" && fbaAvail >= 1 && adSpend <= 0 && imp <= 0;
     let cat = "";
     if (fbaAvail > 0 && kxb > kxbLimit) {
-      if (needad) cat = "needad";
-      else if (imp < needImp * toleranceShow) cat = "show";
+      if (imp < needImp * toleranceShow) cat = "show";
       else if (clk < needClk * toleranceClick) cat = "click";
       else if (adOrders < needOrders * toleranceCvr) cat = "cvr";
       else if (sales < needMo * toleranceC4) cat = "c4";
@@ -1102,7 +1100,8 @@
     if (refundQty >= refundSevere[0] && refundRate > refundSevere[1] / 100) refundFlag = "severe";
     else if (refundQty >= refundHigh[0] && refundRate > refundHigh[1] / 100) refundFlag = "high";
     const issueKeys = [];
-    if (needad) issueKeys.push("needad"); else if (cat) issueKeys.push(cat);
+    if (cat) issueKeys.push(cat);
+    if (needad) issueKeys.push("needad");
     if (slowType) issueKeys.push(slowType);
     if (adSpend > adSpendMin && (pct2Number(acos) > acosLimitPct || adOrders <= 0)) issueKeys.push("ad");
     if (refundFlag) issueKeys.push("refund");
@@ -1323,7 +1322,7 @@
     const active = filtersAreActive(f);
     let specific = "";
     if (boardKey === "all") {
-      specific += `<select data-filter="issue"><option value="">问题定位：全部</option><option value="show" ${f.issue === "show" ? "selected" : ""}>① 展示量差</option><option value="needad" ${f.issue === "needad" ? "selected" : ""}>1.1 需开广告</option><option value="click" ${f.issue === "click" ? "selected" : ""}>② 点击率差</option><option value="cvr" ${f.issue === "cvr" ? "selected" : ""}>③ 转化率差</option><option value="c4" ${f.issue === "c4" ? "selected" : ""}>④ 自然流量偏低</option><option value="none" ${f.issue === "none" ? "selected" : ""}>合格</option></select>`;
+      specific += `<select data-filter="issue"><option value="">问题定位：全部</option><option value="needad" ${f.issue === "needad" ? "selected" : ""}>需开广告</option><option value="show" ${f.issue === "show" ? "selected" : ""}>① 展示量差</option><option value="click" ${f.issue === "click" ? "selected" : ""}>② 点击率差</option><option value="cvr" ${f.issue === "cvr" ? "selected" : ""}>③ 转化率差</option><option value="c4" ${f.issue === "c4" ? "selected" : ""}>④ 自然流量偏低</option><option value="none" ${f.issue === "none" ? "selected" : ""}>合格</option></select>`;
       specific += `<select data-filter="slowType"><option value="">滞销类型：全部</option><option value="none" ${f.slowType === "none" ? "selected" : ""}>A 非滞销</option><option value="sl_low" ${f.slowType === "sl_low" ? "selected" : ""}>B 低潜力</option><option value="sl_mid" ${f.slowType === "sl_mid" ? "selected" : ""}>C 中潜力</option><option value="sl_high" ${f.slowType === "sl_high" ? "selected" : ""}>D 高潜力</option></select>`;
     }
     if (boardKey === "slow") {
