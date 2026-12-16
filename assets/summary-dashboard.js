@@ -163,7 +163,7 @@
       adCvr: safeDiv(adOrders, clicks),
       cpc: safeDiv(adSpend, clicks),
       roas: safeDiv(adSales, adSpend),
-      acos: safeDiv(adSpend, adSales),
+      acos: adSales > 0 ? adSpend / adSales : (adSpend > 0 ? 1 : null),
       acoas: safeDiv(adSpend, netSales),
       inventoryDepth: safeDiv(raw.fbaAvail, listings),
       avgProfit: sales > 0 ? raw.orderGrossProfit / sales * 1.7 : null,

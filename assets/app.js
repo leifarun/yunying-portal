@@ -1078,7 +1078,7 @@
     const cpc = clk > 0 ? adSpend / clk : 0;
     const adShare = sales > 0 ? adOrders / sales : 0;
     const roas = adSpend > 0 ? adRevenue / adSpend : legacyRoas;
-    const acos = adRevenue > 0 ? adSpend / adRevenue : legacyAcos;
+    const acos = adRevenue > 0 ? adSpend / adRevenue : (adSpend > 0 ? 1 : legacyAcos);
     const acoas = netSales > 0 ? adSpend / netSales : num(p.acoas);
     const refundRate = sales > 0 ? refundQty / sales : 0;
     const grossMargin = netSales > 0 ? orderGrossProfit / netSales : 0;
@@ -1157,7 +1157,7 @@
       total, totalStock, totalValue, totalSales, totalRevenue, totalNetSales, totalRefund, totalAdSpend, totalAdRevenue,
       avgPrice: totalSales > 0 ? totalRevenue / totalSales : 0,
       kxb: totalSales > 0 ? totalStock / totalSales : (totalStock > 0 ? 999 : 0),
-      acos: totalAdRevenue > 0 ? totalAdSpend / totalAdRevenue : 0,
+      acos: totalAdRevenue > 0 ? totalAdSpend / totalAdRevenue : (totalAdSpend > 0 ? 1 : 0),
       acoas: totalNetSales > 0 ? totalAdSpend / totalNetSales : 0,
       refundRate: totalSales > 0 ? totalRefund / totalSales : 0,
       rateOnsaleStock: stockOnsale.length > 0 ? ordered / stockOnsale.length : 0,
@@ -2394,7 +2394,7 @@ ${action.note || ""}
     const sample = { "ASIN": "B0XXXXXXXX", "MSKU": "DEMO-001", "Fnsku": "X000000000", "国家": "沙特阿拉伯", "店铺": "lontime", "负责人": state.profile?.name || "王丹", "销量": 12, "订单量": 10, "销售额": 720.5, "净销售额": 680, "退款量": 0, "评分": 4.6, "评论数": 38, "FBA-可售数量": 25, "FBA-不可售数量": 3, "FBA货值（可售+不可售）": 800, "订单毛利润额": 120.5, "广告花费": 24.5, "广告销量": 3, "广告销售额": 180.5, "展示": 5200, "点击": 45, "状态": "在售", "价格(原价)": 59.9, "优惠价(当前listing前台价格)": 54.9 };
     const dataSheet = XLSX.utils.json_to_sheet([sample], { header: headers });
     dataSheet["!cols"] = headers.map((header) => ({ wch: Math.max(12, Math.min(28, header.length + 4)) }));
-    const noteRows = [[`${String(state.appSettings?.site_name || DEFAULT_SITE_NAME).trim() || DEFAULT_SITE_NAME} · 总 Listing 数据导入模板`], ["字段", "说明"], ["一行主键", "MSKU + 店铺，同一文件内不可重复"], ["负责人", "必须与系统账号姓名完全一致"], ["新增原始字段", "净销售额、广告销售额、FBA不可售数量、订单毛利润额、订单量。订单量用于团队对比，FBA不可售数量用于汇总不可售库存和款数，订单毛利润额用于计算订单毛利率与平均单个利润。"], ["自动计算", "退款率=退款量/销量；广告订单占比=广告销量/销量；CTR=点击/展示；广告CVR=广告销量/点击；ROAS=广告销售额/广告花费；ACOS=广告花费/广告销售额；ACoAS=广告花费/净销售额；订单毛利率=订单毛利润额/净销售额；平均单个利润=订单毛利润额/销量×1.7"], ["库龄", "按件数填写 8 个库龄段；库龄货值按各库龄库存件数比例分摊 FBA货值"], ["导入规则", "同一周期重复导入会覆盖更新原周次；确认后清空旧产品明细，保留处理记录、历史周统计和看板周汇总快照"]];
+    const noteRows = [[`${String(state.appSettings?.site_name || DEFAULT_SITE_NAME).trim() || DEFAULT_SITE_NAME} · 总 Listing 数据导入模板`], ["字段", "说明"], ["一行主键", "MSKU + 店铺，同一文件内不可重复"], ["负责人", "必须与系统账号姓名完全一致"], ["新增原始字段", "净销售额、广告销售额、FBA不可售数量、订单毛利润额、订单量。订单量用于团队对比，FBA不可售数量用于汇总不可售库存和款数，订单毛利润额用于计算订单毛利率与平均单个利润。"], ["自动计算", "退款率=退款量/销量；广告订单占比=广告销量/销量；CTR=点击/展示；广告CVR=广告销量/点击；ROAS=广告销售额/广告花费；ACOS=广告花费/广告销售额（广告花费>0且广告销售额=0时按100%）；ACoAS=广告花费/净销售额；订单毛利率=订单毛利润额/净销售额；平均单个利润=订单毛利润额/销量×1.7"], ["库龄", "按件数填写 8 个库龄段；库龄货值按各库龄库存件数比例分摊 FBA货值"], ["导入规则", "同一周期重复导入会覆盖更新原周次；确认后清空旧产品明细，保留处理记录、历史周统计和看板周汇总快照"]];
     const noteSheet = XLSX.utils.aoa_to_sheet(noteRows); noteSheet["!cols"] = [{ wch: 20 }, { wch: 72 }];
     const workbook = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(workbook, dataSheet, "总Listing数据"); XLSX.utils.book_append_sheet(workbook, noteSheet, "填写说明"); XLSX.writeFile(workbook, "总Listing数据_导入模板.xlsx");
   }
