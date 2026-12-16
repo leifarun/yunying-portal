@@ -155,7 +155,7 @@
     { key: "age331", label: "331-365 天", color: "#e5484d" },
     { key: "age365p", label: ">365 天", color: "#b23a3f" }
   ];
-  const PRODUCT_SELECT = "id,batch_id,msku,shop,asin,fnsku,sku,country,owner,sales,revenue,refund_qty,refund_rate,score,reviews,fba_avail,fba_value,ad_spend,ad_rev,ad_orders,imp,clk,price,sale_price,status,age_0_30,age_31_60,age_61_90,age_91_180,age_181_270,age_271_330,age_331_365,age_365p,age_0_60,age_180p,acos,ctr,cvr,ad_share,cpc,roas,acoas,issue_keys,slow_type,refund_flag,raw,fba_unavail,order_gross_profit,order_qty";
+  const PRODUCT_SELECT = "id,batch_id,msku,shop,asin,fnsku,sku,country,owner,sales,revenue,refund_qty,refund_rate,score,reviews,fba_avail,fba_value,ad_spend,ad_rev,ad_orders,ad_order_qty,imp,clk,price,sale_price,status,age_0_30,age_31_60,age_61_90,age_91_180,age_181_270,age_271_330,age_331_365,age_365p,age_0_60,age_180p,acos,ctr,cvr,ad_share,cpc,roas,acoas,issue_keys,slow_type,refund_flag,raw,fba_unavail,order_gross_profit,order_qty";
   const DEFAULT_THRESHOLD_VALUES = {
     1: "4", 2: "4", 3: "40", 4: "5", 5: "0.6", 6: "100", 7: "100", 8: "100", 9: "100",
     10: "40", 11: "0.6", 12: "5", 13: "—", 14: "—", 15: "20", 16: "—", 17: "—",
@@ -168,7 +168,7 @@
     { key: "status", label: "状态", width: 64 }, { key: "sales", label: "销量", width: 62 }, { key: "order_qty", label: "订单量", width: 62 }, { key: "revenue", label: "销售额", width: 78 }, { key: "net_sales", label: "净销售额", width: 82 },
     { key: "refund_qty", label: "退款量", width: 62 }, { key: "refund_rate", label: "退款率", width: 66 }, { key: "score", label: "评分", width: 54 },
     { key: "reviews", label: "评论数", width: 62 }, { key: "fba_avail", label: "FBA可售", width: 72 }, { key: "fba_unavail", label: "FBA不可售", width: 76 }, { key: "kxb", label: "库销比", width: 64 },
-    { key: "ad_spend", label: "广告花费", width: 74 }, { key: "ad_orders", label: "广告销量", width: 78 }, { key: "ad_rev", label: "广告销售额", width: 82 }, { key: "ad_share", label: "广告销量占比", width: 84 },
+    { key: "ad_spend", label: "广告花费", width: 74 }, { key: "ad_orders", label: "广告销量", width: 78 }, { key: "ad_order_qty", label: "广告订单量", width: 78 }, { key: "ad_rev", label: "广告销售额", width: 82 }, { key: "ad_share", label: "广告销量占比", width: 84 },
     { key: "imp", label: "展示", width: 72 }, { key: "clk", label: "点击", width: 62 }, { key: "ctr", label: "CTR", width: 62 },
     { key: "cvr", label: "广告CVR", width: 70 }, { key: "cpc", label: "CPC", width: 60 }, { key: "roas", label: "ROAS", width: 60 },
     { key: "acos", label: "ACOS", width: 64 }, { key: "acoas", label: "ACoAS", width: 66 }, { key: "price", label: "价格(原价)", width: 76 },
@@ -188,7 +188,7 @@
     { group: "库存", label: "库龄 0-30天" }, { group: "库存", label: "库龄 31-60天" }, { group: "库存", label: "库龄 61-90天" }, { group: "库存", label: "库龄 91-180天" },
     { group: "库存", label: "库龄 181-270天" }, { group: "库存", label: "库龄 271-330天" }, { group: "库存", label: "库龄 331-365天" }, { group: "库存", label: "库龄 365天以上" },
     { group: "利润", label: "订单毛利润额" }, { group: "利润", label: "订单毛利率" }, { group: "利润", label: "平均单个利润" },
-    { group: "广告", label: "广告花费" }, { group: "广告", label: "广告销量" }, { group: "广告", label: "广告销售额" }, { group: "广告", label: "展示" },
+    { group: "广告", label: "广告花费" }, { group: "广告", label: "广告销量" }, { group: "广告", label: "广告订单量" }, { group: "广告", label: "广告销售额" }, { group: "广告", label: "展示" },
     { group: "广告", label: "点击" }, { group: "广告", label: "CTR" }, { group: "广告", label: "广告CVR" }, { group: "广告", label: "CPC" },
     { group: "广告", label: "ROAS" }, { group: "广告", label: "ACOS" }, { group: "广告", label: "ACoAS" }, { group: "广告", label: "广告销量占比" },
     { group: "问题", label: "问题板块" }
@@ -249,6 +249,7 @@
     { key: "order_gross_profit", label: "订单毛利润额", aliases: ["订单毛利润额", "订单毛利额", "毛利润额"] },
     { key: "ad_spend", label: "广告花费", aliases: ["广告花费"] },
     { key: "ad_orders", label: "广告销量", aliases: ["广告销量", "广告订单量", "广告订单"] },
+    { key: "ad_order_qty", label: "广告订单量", aliases: ["广告订单量", "广告订单"] },
     { key: "ad_rev", label: "广告销售额", aliases: ["广告销售额", "广告销售额（近30天）", "广告销售额(近30天)"] },
     { key: "imp", label: "展示", aliases: ["展示", "展示量", "曝光", "曝光量"] },
     { key: "clk", label: "点击", aliases: ["点击", "点击量"] },
@@ -265,7 +266,7 @@
     { key: "age_331_365", label: "331<=库龄<=365天", aliases: ["331<=库龄<=365天", "331-365天", "331-365"] },
     { key: "age_365p", label: "365<=库龄", aliases: ["365<=库龄", "365+库龄", "365+", ">365"] }
   ];
-  const PRODUCT_NUMERIC_KEYS = new Set(["sales", "order_qty", "revenue", "net_sales", "refund_qty", "refund_rate", "score", "reviews", "fba_avail", "fba_unavail", "order_gross_profit", "gross_margin", "avg_profit", "kxb", "ad_spend", "ad_orders", "ad_rev", "ad_share", "imp", "clk", "ctr", "cvr", "cpc", "roas", "acos", "acoas", "price", "sale_price", "age0", "age31", "age61", "age91", "age181", "age271", "age331", "age365p", "fba_value"]);
+  const PRODUCT_NUMERIC_KEYS = new Set(["sales", "order_qty", "revenue", "net_sales", "refund_qty", "refund_rate", "score", "reviews", "fba_avail", "fba_unavail", "order_gross_profit", "gross_margin", "avg_profit", "kxb", "ad_spend", "ad_orders", "ad_order_qty", "ad_rev", "ad_share", "imp", "clk", "ctr", "cvr", "cpc", "roas", "acos", "acoas", "price", "sale_price", "age0", "age31", "age61", "age91", "age181", "age271", "age331", "age365p", "fba_value"]);
   const REQUIRED_IMPORT_KEYS = ["asin", "msku", "shop", "owner", "sales", "order_qty", "revenue", "net_sales", "refund_qty", "fba_avail", "ad_spend", "ad_orders", "ad_rev", "imp", "clk", "status"];
   const VALID_STATUS = new Set(["在售", "停售", "搜索禁止显示", "无在售信息"]);
   const DEFAULT_SITE_NAME = "指数电商 · 运营中台";
@@ -706,7 +707,7 @@
       state.profiles = profilesResult.data || []; state.batches = weeklyBatches.keep.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
       state.weeklyStats = (weeklyData || []).map((row) => ({ ...row, batch_id: remapBatchId(row.batch_id) }));
       state.actions = (actionsData || []).map((row) => ({ ...row, batch_id: remapBatchId(row.batch_id) })).sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
-      state.thresholds = (thresholdsData || []).map(normalizeThresholdLabels); state.weeklyAssignments = remapWeeklyAssignments(assignmentsData || [], weeklyBatches.keepIds, weeklyBatches.alias);
+      state.thresholds = thresholdsData || []; state.weeklyAssignments = remapWeeklyAssignments(assignmentsData || [], weeklyBatches.keepIds, weeklyBatches.alias);
       state.appSettings = Object.fromEntries((settingsData || []).map((row) => [row.key, row.value]));
       state.weeklySnapshots = (weeklySnapshotsData || []).filter((row) => !weeklyBatches.alias.has(Number(row.batch_id)));
       if (state.appSettings.site_name) setCachedSiteName(state.appSettings.site_name);
@@ -1014,14 +1015,6 @@
     return value === null || value === undefined || String(value).trim() === "" ? "—" : String(value);
   }
 
-  function localizeAdSalesTerms(value) {
-    return String(value ?? "").replace(/广告订单量/g, "广告销量").replace(/广告订单/g, "广告销量").replace(/广告单/g, "广告销量");
-  }
-
-  function normalizeThresholdLabels(row) {
-    return { ...row, name: localizeAdSalesTerms(row?.name), formula: localizeAdSalesTerms(row?.formula), note: localizeAdSalesTerms(row?.note) };
-  }
-
   function taskAssignmentTarget(assignments, owner, taskKey) {
     const keys = taskKey === "slow_midlow" ? ["slow_midlow", "sl_low", "sl_mid"] : [taskKey];
     return assignments
@@ -1045,7 +1038,7 @@
   function normalizeProduct(row) {
     const p = { ...row };
     const sales = num(p.sales), orderQty = Math.round(num(p.order_qty ?? (p.raw && typeof p.raw === "object" ? p.raw.order_qty : 0))), revenue = num(p.revenue), refundQty = num(p.refund_qty), fbaAvail = num(p.fba_avail), fbaUnavail = num(p.fba_unavail), orderGrossProfit = num(p.order_gross_profit);
-    const adSpend = num(p.ad_spend), adOrders = num(p.ad_orders), imp = num(p.imp), clk = num(p.clk);
+    const adSpend = num(p.ad_spend), adOrders = num(p.ad_orders), adOrderQty = (p.ad_order_qty === null || p.ad_order_qty === undefined || p.ad_order_qty === "") ? adOrders : num(p.ad_order_qty), imp = num(p.imp), clk = num(p.clk);
     let age0 = num(p.age_0_30), age31 = num(p.age_31_60), age61 = num(p.age_61_90), age91 = num(p.age_91_180);
     let age181 = num(p.age_181_270), age271 = num(p.age_271_330), age331 = num(p.age_331_365), age365p = num(p.age_365p);
     const hasSplitAge = [age0, age31, age61, age91, age181, age271, age331, age365p].some((value) => value > 0);
@@ -1084,7 +1077,7 @@
     const legacyAcos = num(p.acos);
     const adRevenue = hasAdRevenue ? num(p.ad_rev) : (adSpend > 0 && legacyRoas > 0 ? adSpend * legacyRoas : (adSpend > 0 && legacyAcos > 0 ? adSpend / legacyAcos : 0));
     const ctr = imp > 0 ? clk / imp : 0;
-    const cvr = clk > 0 ? adOrders / clk : 0;
+    const cvr = clk > 0 ? adOrderQty / clk : 0;
     const cpc = clk > 0 ? adSpend / clk : 0;
     const adShare = sales > 0 ? adOrders / sales : 0;
     const roas = adSpend > 0 ? adRevenue / adSpend : legacyRoas;
@@ -1114,7 +1107,7 @@
     if (adSpend > adSpendMin && (pct2Number(acos) > acosLimitPct || adOrders <= 0)) issueKeys.push("ad");
     if (refundFlag) issueKeys.push("refund");
     if (num(p.score) > 0 && num(p.score) < scoreLimit) issueKeys.push("score");
-    return { ...p, sales, naturalSales, needNatural, order_qty: orderQty, revenue, net_sales: netSales, refund_qty: refundQty, refund_rate: refundRate, score: num(p.score), reviews: num(p.reviews), fba_avail: fbaAvail, fba_unavail: fbaUnavail, fba_value: num(p.fba_value), order_gross_profit: orderGrossProfit, gross_margin: grossMargin, avg_profit: avgProfit, ad_spend: adSpend, ad_rev: adRevenue, ad_orders: adOrders, imp, clk, price: num(p.price), sale_price: num(p.sale_price), age0, age31, age61, age91, age181, age271, age331, age365p, old60, old90, old180, old270, kxb, needMo, needOrders, needClk, needImp, ctr, cvr, cpc, roas, acos, acoas, adShare, refundFlag, slowType, needad, cat, issueKeys: [...new Set(issueKeys)], _key: `${p.shop || ""}::${p.msku || ""}` };
+    return { ...p, sales, naturalSales, needNatural, order_qty: orderQty, revenue, net_sales: netSales, refund_qty: refundQty, refund_rate: refundRate, score: num(p.score), reviews: num(p.reviews), fba_avail: fbaAvail, fba_unavail: fbaUnavail, fba_value: num(p.fba_value), order_gross_profit: orderGrossProfit, gross_margin: grossMargin, avg_profit: avgProfit, ad_spend: adSpend, ad_rev: adRevenue, ad_orders: adOrders, ad_order_qty: adOrderQty, imp, clk, price: num(p.price), sale_price: num(p.sale_price), age0, age31, age61, age91, age181, age271, age331, age365p, old60, old90, old180, old270, kxb, needMo, needOrders, needClk, needImp, ctr, cvr, cpc, roas, acos, acoas, adShare, refundFlag, slowType, needad, cat, issueKeys: [...new Set(issueKeys)], _key: `${p.shop || ""}::${p.msku || ""}` };
   }
 
   function hasIssue(p, key) {
@@ -1395,6 +1388,7 @@
     else if (key === "kxb") { content = product.kxb >= 900 ? "∞" : product.kxb.toFixed(1); if (product.kxb > thresholdNumber(1, 4)) extraClass = "warn"; }
     else if (key === "ad_spend") content = fmtMoney(product.ad_spend);
     else if (key === "ad_orders") content = fmt(product.ad_orders);
+    else if (key === "ad_order_qty") content = fmt(product.ad_order_qty);
     else if (key === "ad_rev") content = fmtMoney(product.ad_rev);
     else if (key === "ad_share") { content = fmtPct(product.adShare); if (product.adShare > thresholdNumber(3, 40) / 100) extraClass = "warn"; }
     else if (key === "imp") content = fmt(product.imp);
@@ -1509,12 +1503,13 @@
     const imp = num(row.imp);
     const clk = num(row.clk);
     const adOrders = num(row.ad_orders);
+    const adOrderQty = (row.ad_order_qty === null || row.ad_order_qty === undefined || row.ad_order_qty === "") ? null : num(row.ad_order_qty);
     if (key === "sales") return sales;
     if (key === "fba_avail") return fbaAvail;
     if (key === "imp") return imp;
     if (key === "clk") return clk;
     if (key === "ctr") return imp > 0 ? clk / imp : pctValue(row.ctr);
-    if (key === "cvr") return clk > 0 ? adOrders / clk : pctValue(row.cvr);
+    if (key === "cvr") return clk > 0 ? (adOrderQty === null ? adOrders / clk : adOrderQty / clk) : pctValue(row.cvr);
     if (key === "ad_spend") return num(row.ad_spend);
     if (key === "ad_orders") return adOrders;
     if (key === "refund_qty") return num(row.refund_qty);
@@ -1632,6 +1627,7 @@
       fba_value: product.fba_value,
       ad_spend: product.ad_spend,
       ad_orders: product.ad_orders,
+      ad_order_qty: product.ad_order_qty,
       imp: product.imp,
       clk: product.clk,
       ctr: product.ctr,
@@ -2240,7 +2236,7 @@ ${action.note || ""}
       const results = await Promise.all(updates.map((row) => sb.from("thresholds").update({ value: String(row.value), updated_at: new Date().toISOString(), updated_by: state.profile.id }).eq("id", row.id)));
       const failed = results.find((result) => result.error);
       if (failed) throw failed.error;
-      state.thresholds = (await loadAllRows("thresholds", (query) => query.order("id", { ascending: true }))).map(normalizeThresholdLabels);
+      state.thresholds = await loadAllRows("thresholds", (query) => query.order("id", { ascending: true }));
       recomputeAllProducts();
       renderView();
       toast(reset ? "已恢复默认阈值并重新计算" : "阈值已保存，当前数据已按新规则重新计算", "success");
@@ -2303,6 +2299,7 @@ ${action.note || ""}
     IMPORT_COLUMNS.forEach((column) => { if (valueFromRow(rawRows[0] || {}, headerMap, column) !== "" || headerMap.has(normalizeHeader(column.label))) presentKeys.add(column.key); });
     REQUIRED_IMPORT_KEYS.forEach((key) => { const column = IMPORT_COLUMNS.find((item) => item.key === key); if (!presentKeys.has(key)) errors.push(`缺少必需列：${column?.label || key}`); });
     const knownOwners = new Set((state.profiles || []).map((profile) => profile.name));
+    const hasAdOrderQtyColumn = ["广告订单量", "广告订单"].some((label) => headerMap.has(normalizeHeader(label)));
     const seen = new Set(), rows = [];
     rawRows.forEach((row, index) => {
       const rowNo = index + 2;
@@ -2321,7 +2318,7 @@ ${action.note || ""}
         country: String(get("country")).trim() || null, shop, owner,
         sales: num(get("sales")), order_qty: Math.round(num(get("order_qty"))), revenue: num(get("revenue")), refund_qty: num(get("refund_qty")), refund_rate: 0,
         score: num(get("score")), reviews: Math.round(num(get("reviews"))), fba_avail: Math.round(num(get("fba_avail"))), fba_unavail: Math.round(num(get("fba_unavail"))), fba_value: num(get("fba_value")), order_gross_profit: num(get("order_gross_profit")),
-        ad_spend: num(get("ad_spend")), ad_rev: num(get("ad_rev")), ad_orders: num(get("ad_orders")), imp: Math.round(num(get("imp"))), clk: Math.round(num(get("clk"))),
+        ad_spend: num(get("ad_spend")), ad_rev: num(get("ad_rev")), ad_orders: num(get("ad_orders")), ad_order_qty: hasAdOrderQtyColumn ? Math.round(num(get("ad_order_qty"))) : Math.round(num(get("ad_orders"))), imp: Math.round(num(get("imp"))), clk: Math.round(num(get("clk"))),
         ctr: 0, cvr: 0, cpc: 0, roas: 0, acos: 0, acoas: 0, ad_share: 0,
         status: status || "无在售信息", price: num(get("price")), sale_price: num(get("sale_price")),
         age_0_30: Math.round(num(get("age_0_30"))), age_31_60: Math.round(num(get("age_31_60"))), age_61_90: Math.round(num(get("age_61_90"))), age_91_180: Math.round(num(get("age_91_180"))), age_181_270: Math.round(num(get("age_181_270"))), age_271_330: Math.round(num(get("age_271_330"))), age_331_365: Math.round(num(get("age_331_365"))), age_365p: Math.round(num(get("age_365p"))), raw: { net_sales: num(get("net_sales")), order_qty: Math.round(num(get("order_qty"))), fba_unavail: Math.round(num(get("fba_unavail"))), order_gross_profit: num(get("order_gross_profit")) }
@@ -2401,10 +2398,10 @@ ${action.note || ""}
 
   function downloadTemplate() {
     const headers = IMPORT_COLUMNS.map((column) => column.label);
-    const sample = { "ASIN": "B0XXXXXXXX", "MSKU": "DEMO-001", "Fnsku": "X000000000", "国家": "沙特阿拉伯", "店铺": "lontime", "负责人": state.profile?.name || "王丹", "销量": 12, "订单量": 10, "销售额": 720.5, "净销售额": 680, "退款量": 0, "评分": 4.6, "评论数": 38, "FBA-可售数量": 25, "FBA-不可售数量": 3, "FBA货值（可售+不可售）": 800, "订单毛利润额": 120.5, "广告花费": 24.5, "广告销量": 3, "广告销售额": 180.5, "展示": 5200, "点击": 45, "状态": "在售", "价格(原价)": 59.9, "优惠价(当前listing前台价格)": 54.9 };
+    const sample = { "ASIN": "B0XXXXXXXX", "MSKU": "DEMO-001", "Fnsku": "X000000000", "国家": "沙特阿拉伯", "店铺": "lontime", "负责人": state.profile?.name || "王丹", "销量": 12, "订单量": 10, "销售额": 720.5, "净销售额": 680, "退款量": 0, "评分": 4.6, "评论数": 38, "FBA-可售数量": 25, "FBA-不可售数量": 3, "FBA货值（可售+不可售）": 800, "订单毛利润额": 120.5, "广告花费": 24.5, "广告销量": 3, "广告订单量": 2, "广告销售额": 180.5, "展示": 5200, "点击": 45, "状态": "在售", "价格(原价)": 59.9, "优惠价(当前listing前台价格)": 54.9 };
     const dataSheet = XLSX.utils.json_to_sheet([sample], { header: headers });
     dataSheet["!cols"] = headers.map((header) => ({ wch: Math.max(12, Math.min(28, header.length + 4)) }));
-    const noteRows = [[`${String(state.appSettings?.site_name || DEFAULT_SITE_NAME).trim() || DEFAULT_SITE_NAME} · 总 Listing 数据导入模板`], ["字段", "说明"], ["一行主键", "MSKU + 店铺，同一文件内不可重复"], ["负责人", "必须与系统账号姓名完全一致"], ["新增原始字段", "净销售额、广告销售额、FBA不可售数量、订单毛利润额、订单量。订单量用于团队对比，FBA不可售数量用于汇总不可售库存和款数，订单毛利润额用于计算订单毛利率与平均单个利润。"], ["自动计算", "退款率=退款量/销量；广告销量占比=广告销量/销量；CTR=点击/展示；广告CVR=广告销量/点击；ROAS=广告销售额/广告花费；ACOS=广告花费/广告销售额（广告花费>0且广告销售额=0时按100%）；ACoAS=广告花费/净销售额；订单毛利率=订单毛利润额/净销售额；平均单个利润=订单毛利润额/销量×1.7"], ["库龄", "按件数填写 8 个库龄段；库龄货值按各库龄库存件数比例分摊 FBA货值"], ["导入规则", "同一周期重复导入会覆盖更新原周次；确认后清空旧产品明细，保留处理记录、历史周统计和看板周汇总快照"]];
+    const noteRows = [[`${String(state.appSettings?.site_name || DEFAULT_SITE_NAME).trim() || DEFAULT_SITE_NAME} · 总 Listing 数据导入模板`], ["字段", "说明"], ["一行主键", "MSKU + 店铺，同一文件内不可重复"], ["负责人", "必须与系统账号姓名完全一致"], ["新增原始字段", "净销售额、广告销售额、广告订单量、FBA不可售数量、订单毛利润额、订单量。订单量用于团队对比，广告订单量用于计算广告CVR（与广告销量分开填写），FBA不可售数量用于汇总不可售库存和款数，订单毛利润额用于计算订单毛利率与平均单个利润。"], ["自动计算", "退款率=退款量/销量；广告销量占比=广告销量/销量；CTR=点击/展示；广告CVR=广告订单量/点击；ROAS=广告销售额/广告花费；ACOS=广告花费/广告销售额（广告花费>0且广告销售额=0时按100%）；ACoAS=广告花费/净销售额；订单毛利率=订单毛利润额/净销售额；平均单个利润=订单毛利润额/销量×1.7"], ["库龄", "按件数填写 8 个库龄段；库龄货值按各库龄库存件数比例分摊 FBA货值"], ["导入规则", "同一周期重复导入会覆盖更新原周次；确认后清空旧产品明细，保留处理记录、历史周统计和看板周汇总快照"]];
     const noteSheet = XLSX.utils.aoa_to_sheet(noteRows); noteSheet["!cols"] = [{ wch: 20 }, { wch: 72 }];
     const workbook = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(workbook, dataSheet, "总Listing数据"); XLSX.utils.book_append_sheet(workbook, noteSheet, "填写说明"); XLSX.writeFile(workbook, "总Listing数据_导入模板.xlsx");
   }
@@ -2681,6 +2678,7 @@ ${action.note || ""}
       "平均单个利润": p.avg_profit,
       "广告花费": p.ad_spend,
       "广告销量": p.ad_orders,
+      "广告订单量": p.ad_order_qty,
       "广告销售额": p.ad_rev,
       "展示": p.imp,
       "点击": p.clk,

@@ -35,9 +35,10 @@
       { key: "adSpend", label: "广告花费", unit: "", format: "currency", goodWhen: "down" },
       { key: "adSales", label: "广告销售额", unit: "", format: "currency", goodWhen: "up" },
       { key: "adOrders", label: "广告销量", unit: "单", format: "integer", goodWhen: "up" },
+      { key: "adOrderQty", label: "广告订单量", unit: "单", format: "integer", goodWhen: "up" },
       { key: "adOrderShare", label: "广告销量占比", unit: "%", format: "percent", goodWhen: "up", hint: "广告销量 ÷ 销量" },
       { key: "ctr", label: "CTR（点击率）", unit: "%", format: "percent", goodWhen: "up", hint: "点击 ÷ 展示" },
-      { key: "adCvr", label: "广告CVR（转化率）", unit: "%", format: "percent", goodWhen: "up", hint: "广告销量 ÷ 点击" },
+      { key: "adCvr", label: "广告CVR（转化率）", unit: "%", format: "percent", goodWhen: "up", hint: "广告订单量 ÷ 点击" },
       { key: "cpc", label: "CPC", unit: "", format: "currency2", goodWhen: "down", hint: "广告花费 ÷ 点击" },
       { key: "roas", label: "ROAS", unit: "×", format: "multiple", goodWhen: "up", hint: "广告销售额 ÷ 广告花费" },
       { key: "acos", label: "ACOS", unit: "%", format: "percent", goodWhen: "down", hint: "广告花费 ÷ 广告销售额" },
@@ -89,7 +90,7 @@
   };
   const SUMMARY_FIELDS = [
     "listingCount", "sales", "orderCount", "revenue", "netSales", "fbaAvail", "fbaUnavail", "refundQty", "orderGrossProfit",
-    "impressions", "clicks", "adSpend", "adSales", "adOrders", "orderedListingCount", "fbaListingCount",
+    "impressions", "clicks", "adSpend", "adSales", "adOrders", "adOrderQty", "orderedListingCount", "fbaListingCount",
     "fbaUnavailListingCount", "classA", "classB", "classC", "classD", "classE", "fbaValue",
     "showValue", "needAdValue", "clickValue", "cvrValue", "invalidAdValue", "lowSlowValue", "midSlowValue",
     "highSlowValue", "age90Value", "age180Value", "age270Value"
@@ -139,7 +140,7 @@
       weekEnd: row.week_end,
       listingCount: num(row.listing_count), sales: num(row.sales), orderCount: num(row.order_count), revenue: num(row.revenue), netSales: num(row.net_sales),
       fbaAvail: num(row.fba_avail), fbaUnavail: num(row.fba_unavail), refundQty: num(row.refund_qty), orderGrossProfit: num(row.order_gross_profit),
-      impressions: num(row.impressions), clicks: num(row.clicks), adSpend: num(row.ad_spend), adSales: num(row.ad_sales), adOrders: num(row.ad_orders),
+      impressions: num(row.impressions), clicks: num(row.clicks), adSpend: num(row.ad_spend), adSales: num(row.ad_sales), adOrders: num(row.ad_orders), adOrderQty: (row.ad_order_qty === null || row.ad_order_qty === undefined) ? null : num(row.ad_order_qty),
       orderedListingCount: num(row.ordered_listing_count), fbaListingCount: num(row.fba_listing_count), fbaUnavailListingCount: num(row.fba_unavail_listing_count),
       classA: num(row.class_a_count), classB: num(row.class_b_count), classC: num(row.class_c_count), classD: num(row.class_d_count), classE: num(row.class_e_count),
       fbaValue: num(row.fba_value), showValue: num(row.show_value), needAdValue: num(row.needad_value), clickValue: num(row.click_value),
@@ -151,7 +152,7 @@
   function deriveSnapshot(raw, previous) {
     if (!raw) return null;
     const sales = num(raw.sales), netSales = num(raw.netSales), clicks = num(raw.clicks), impressions = num(raw.impressions);
-    const adSpend = num(raw.adSpend), adSales = num(raw.adSales), adOrders = num(raw.adOrders), refundQty = num(raw.refundQty);
+    const adSpend = num(raw.adSpend), adSales = num(raw.adSales), adOrders = num(raw.adOrders), adOrderQty = (raw.adOrderQty === null || raw.adOrderQty === undefined) ? null : num(raw.adOrderQty), refundQty = num(raw.refundQty);
     const ordered = num(raw.orderedListingCount), listings = num(raw.listingCount);
     return {
       ...raw,
@@ -160,7 +161,7 @@
       grossMargin: safeDiv(raw.orderGrossProfit, netSales),
       adOrderShare: safeDiv(adOrders, sales),
       ctr: safeDiv(clicks, impressions),
-      adCvr: safeDiv(adOrders, clicks),
+      adCvr: safeDiv(adOrderQty === null ? adOrders : adOrderQty, clicks),
       cpc: safeDiv(adSpend, clicks),
       roas: safeDiv(adSales, adSpend),
       acos: adSales > 0 ? adSpend / adSales : (adSpend > 0 ? 1 : null),
@@ -227,6 +228,7 @@
       raw.adSpend = rows.reduce((sum, p) => sum + num(p.ad_spend), 0);
       raw.adSales = rows.reduce((sum, p) => sum + num(p.ad_rev), 0);
       raw.adOrders = rows.reduce((sum, p) => sum + num(p.ad_orders), 0);
+      raw.adOrderQty = rows.reduce((sum, p) => sum + num(p.ad_order_qty), 0);
       raw.orderedListingCount = rows.filter((p) => num(p.sales) > 0).length;
       raw.fbaListingCount = rows.filter((p) => num(p.fba_avail) > 0).length;
       raw.fbaUnavailListingCount = rows.filter((p) => num(p.fba_unavail) > 0).length;
@@ -385,6 +387,7 @@
       { category: "sales", key: "fbaAvail", label: "FBA可售总数", defaultVisible: true },
       { category: "ads", key: "adSpend", label: "广告花费", defaultVisible: true },
       { category: "ads", key: "adOrders", label: "广告销量", defaultVisible: true },
+      { category: "ads", key: "adOrderQty", label: "广告订单量", defaultVisible: true },
       { category: "ads", key: "acos", label: "ACOS", defaultVisible: true },
       { category: "ads", key: "acoas", label: "ACoAS", defaultVisible: true },
       { category: "ads", key: "ctr", label: "CTR", defaultVisible: true },
@@ -915,7 +918,7 @@
       const presets = {
         all,
         sales: ["sales", "orderCount", "revenue", "netSales", "fbaListings", "fbaAvail"],
-        ads: ["adSpend", "adOrders", "acos", "acoas", "ctr", "adCvr", "cpc"]
+        ads: ["adSpend", "adOrders", "adOrderQty", "acos", "acoas", "ctr", "adCvr", "cpc"]
       };
       runtime.teamConfigDraft = new Set(presets[teamPreset.dataset.sdTeamPreset] || all);
       refreshTeamColumnModal(runtime);
